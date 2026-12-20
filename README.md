@@ -1,9 +1,9 @@
-# Hildesheim Smart Sensor Monitoring
+# Smart City IoT Predictive Maintenance
 
-[![tests](https://github.com/Chiranthan7/hildesheim-sensor-monitoring/actions/workflows/tests.yml/badge.svg)](https://github.com/Chiranthan7/hildesheim-sensor-monitoring/actions/workflows/tests.yml)
+[![tests](https://github.com/Chiranthan7/Smart-city-iot-predictive-maintenance/actions/workflows/tests.yml/badge.svg)](https://github.com/Chiranthan7/Smart-city-iot-predictive-maintenance/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 
-**Predictive maintenance and network-reliability monitoring for the LoRaWAN sensor network of the City of Hildesheim**
+**Smart Sensor Monitoring Hildesheim: predictive maintenance and network-reliability monitoring for the LoRaWAN sensor network of the City of Hildesheim**
 (157 sensors of 9 device families, 10 gateways, April–November 2026). Built during the Smart City Future Hackathon, Hildesheim, November 2026.
 
 **Live demo:** https://hildesheim-sensor-monitoring.onrender.com (free hosting: the first visit can take about a minute to wake up)
