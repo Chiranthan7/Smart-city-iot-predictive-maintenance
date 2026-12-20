@@ -4,13 +4,17 @@
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 
 **Smart Sensor Monitoring Hildesheim: predictive maintenance and network-reliability monitoring for the LoRaWAN sensor network of the City of Hildesheim**
-(157 sensors of 9 device families, 10 gateways, April–November 2026). Built during the Smart City Future Hackathon, Hildesheim, November 2026.
+(157 sensors of 9 device families, 10 gateways, April–November 2026). Built by a team of two during the Smart City Future Hackathon, Hildesheim, November 2026.
 
 **Live demo:** https://hildesheim-sensor-monitoring.onrender.com (free hosting: the first visit can take about a minute to wake up)
 
 The system turns raw sensor exports into an operator tool: it detects when a sensor stops delivering data, separates sensor,
 gateway and backend (storage) faults, forecasts outages, checks measurement plausibility against manufacturer specifications,
 sends e-mail alerts and shows everything on an interactive map with plain-language repair guidance.
+
+![Live map of the Hildesheim sensor network: sensors coloured by status, gateways with their names](docs/images/map.jpg)
+*Live map at 17 Nov 2026, 11:00: every sensor at its GPS position, coloured by status (red: action needed, yellow:
+attention soon, green: working fine), with the LoRaWAN gateways that receive its messages. Base map © BKG (2026), dl-de/by-2-0.*
 
 | Priority list for repair staff | Prediction quality, explained for operators |
 |---|---|
