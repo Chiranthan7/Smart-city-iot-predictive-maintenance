@@ -30,6 +30,10 @@ My part (Chiranthan):
 - **Models:** outage forecasting with model selection on validation months, gateway, battery and anomaly analysis
   (`hsm/m1/`, `hsm/risk.py`, `hsm/gateway.py`, `hsm/battery.py`, `hsm/anomaly.py`)
 - **Web server:** the Flask API behind the map and its deployment with Docker on Render (`hsm/webapp/`, `Dockerfile`)
+- **Idea for the network-improvement feature:** placing a new gateway where it gives weak-signal sensors a better or
+  backup link, with an automatic best-spot search (the "Improve network" tab; method in [`docs/NETWORK.md`](docs/NETWORK.md))
+
+Development was AI-assisted, with Claude as a pair programmer, which is why the commit history shows Claude as the author.
 
 ## What it does
 
