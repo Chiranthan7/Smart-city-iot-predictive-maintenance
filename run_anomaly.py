@@ -1,19 +1,24 @@
 """Component 4: measurement anomalies.  usage: python run_anomaly.py --foundation <dir>"""
+
 import argparse, time
 import numpy as np, pandas as pd
 from hsm import anomaly
 from hsm.config import SPEC_ACCURACY, M1_FOLDS
 
+
 def main(fd):
-    t0 = time.time(); rd = lambda n: pd.read_parquet(f'{fd}/{n}.parquet')
+    t0 = time.time()
+    rd = lambda n: pd.read_parquet(f'{fd}/{n}.parquet')
     soil, wx, devs = rd('silver_soil'), rd('silver_weather'), rd('silver_devices')
-    rule = anomaly.rule_daily(soil, wx, devs); rule.to_parquet(f'{fd}/gold_anom_rule_daily.parquet', index=False)
+    rule = anomaly.rule_daily(soil, wx, devs)
+    rule.to_parquet(f'{fd}/gold_anom_rule_daily.parquet', index=False)
     ev, inj, frz, off = [], [], [], []
     for var in ['temp_c', 'rh_pct', 'pressure_hpa']:
         acc = SPEC_ACCURACY['MeteoHelix'][var]
         p, r = anomaly.neighbour_residuals(wx, var)
         r.to_parquet(f'{fd}/gold_anom_resid_{var}.parquet')
-        ev.append(anomaly.station_events(r, acc, var, 'MeteoHelix')); off.append(anomaly.static_offsets(r, acc, var, 'MeteoHelix'))
+        ev.append(anomaly.station_events(r, acc, var, 'MeteoHelix'))
+        off.append(anomaly.static_offsets(r, acc, var, 'MeteoHelix'))
         inj.append(anomaly.inject_eval(p, r, var, acc, M1_FOLDS['test'][0]))
         print(var, round(time.time() - t0), flush=True)
     ev.append(anomaly.wind_ratio_events(wx))
@@ -26,5 +31,8 @@ def main(fd):
     anomaly.soil_jumps(soil).to_parquet(f'{fd}/gold_anom_soil_jumps.parquet', index=False)
     print('done', round(time.time() - t0), 's')
 
+
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--foundation', required=True); main(ap.parse_args().foundation)
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--foundation', required=True)
+    main(ap.parse_args().foundation)

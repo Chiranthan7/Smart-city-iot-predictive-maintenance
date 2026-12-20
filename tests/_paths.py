@@ -7,6 +7,7 @@ the data is available:
 
     FOUNDATION=<foundation dir> RAW=<raw export dir> HSM_REPLAY=<replay dir> pytest -q tests
 """
+
 import os
 from pathlib import Path
 
@@ -29,13 +30,17 @@ APPDATA = _path('HSM_APPDATA', default='appdata')
 
 requires_foundation = pytest.mark.skipif(
     not (FOUNDATION / 'manifest.json').exists(),
-    reason=f'data foundation not found at {FOUNDATION} (build it with run_foundation.py, or set FOUNDATION=...)')
+    reason=f'data foundation not found at {FOUNDATION} (build it with run_foundation.py, or set FOUNDATION=...)',
+)
 requires_raw = pytest.mark.skipif(
     not (RAW / 'devices_raw.csv').exists(),
-    reason=f'raw sensor exports not found at {RAW} (set RAW=<dir with devices_raw.csv ...>)')
+    reason=f'raw sensor exports not found at {RAW} (set RAW=<dir with devices_raw.csv ...>)',
+)
 requires_replay = pytest.mark.skipif(
     not (REPLAY / 'sys_device_hour.parquet').exists(),
-    reason=f'replay output not found at {REPLAY} (run `python -m hsm.cli replay`, or set HSM_REPLAY=...)')
+    reason=f'replay output not found at {REPLAY} (run `python -m hsm.cli replay`, or set HSM_REPLAY=...)',
+)
 requires_appdata = pytest.mark.skipif(
     not (APPDATA / 'snapshots.parquet').exists(),
-    reason=f'prepared app data not found at {APPDATA} (set HSM_APPDATA=...)')
+    reason=f'prepared app data not found at {APPDATA} (set HSM_APPDATA=...)',
+)
