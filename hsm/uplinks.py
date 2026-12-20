@@ -9,6 +9,7 @@ from .config import MERGE_WINDOW_S, SITE_PROMOTE_MIN_RECORDS, SITE_RADIUS_M
 
 
 def hav(lat1, lon1, lat2, lon2):
+    """Great-circle (haversine) distance in metres."""
     p = np.radians
     return (
         2

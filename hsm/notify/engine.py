@@ -44,6 +44,8 @@ create table if not exists notifications (id integer primary key, kind text, sen
 
 
 class Store:
+    """SQLite persistence for incidents, sent notifications and engine metadata (schema in SCHEMA)."""
+
     def __init__(self, path):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(path)
@@ -59,6 +61,13 @@ class Store:
 
 
 class Engine:
+    """Incident lifecycle and e-mail notification engine.
+
+    Turns the hourly device and gateway states into incidents (open, remind, escalate, recover), groups events that
+    share a common cause, renders the e-mails from the Jinja templates and hands them to the Mailer. Incident state
+    is kept in a Store, so the engine can run hour by hour in the replay or continuously in live mode.
+    """
+
     def __init__(self, cfg, store, mailer, locations=None):
         """locations: {device_id: (lat, lon, note)} and {'gw:<site>': (lat, lon, None)} for the location / directions in e-mails"""
         self.cfg = cfg
@@ -72,6 +81,15 @@ class Engine:
 
     # ---------------------------------------------------------------- conditions
     def device_conditions(self, S, thr):
+        """Conditions that are true for each sensor in the current hourly state table `S`.
+
+        Outage-type conditions (SENSOR_DOWN, BACKEND_FAILURE, BATTERY_CRITICAL, SEVERE_MALFUNCTION) follow only the
+        observed state. Warning-type conditions (degraded communication, low battery, reduced reporting mode,
+        measurement degradation, FAILURE_EXPECTED_24H, RISK_ELEVATED, optional SILENCE_DEVELOPING) are added when
+        warnings are enabled; risk-based ones compare model scores with the per-family thresholds `thr` and use
+        hysteresis while an incident is open. A probable common cause sets `group`, so affected sensors share one e-mail.
+        Returns a list of condition dicts.
+        """
         out = []
         open_keys = {k for (k,) in self.store.q("select key from incidents where status='open'")}
         for r in S.itertuples():
@@ -148,6 +166,11 @@ class Engine:
         return out
 
     def gateway_conditions(self, G, run_h):
+        """NETWORK_OUTAGE and GATEWAY_DOWN conditions from the gateway table `G`.
+
+        A condition is raised only after it has persisted for at least 2 consecutive hours (`run_h` holds the current
+        run length per gateway site and for 'NETWORK').
+        """
         out = []
         net = (G.condition == 'network_or_platform').any()
         if net and run_h.get('NETWORK', 0) >= 2:
@@ -409,6 +432,12 @@ class Engine:
         return it
 
     def dispatch(self, now, events):
+        """Send the e-mails for one step's incident events (`events`: (kind, incident_id, condition, severity) tuples).
+
+        Only alert types configured as e-mailable are sent. With the default `email_style: simple` the work is delegated to
+        `dispatch_simple`; otherwise OPEN and RECOVERY events that share a cause group become one detailed e-mail.
+        Returns the list of sent notification records.
+        """
         sent = []
         groups = {}
         events = [
@@ -696,6 +725,9 @@ class Engine:
         return dict(kind=kind, subject=subject, n_items=len(items), status=res['status'], error=res.get('error'))
 
     def dispatch_simple(self, now, events):
+        """Send plain-language alert e-mails: one per alert type and cause group, listing every affected sensor with its
+        location and directions. Returns the list of sent notification records.
+        """
         groups = {}
         for kind, iid, c, sev in events:
             g = c.get('group') if kind in ('OPEN', 'RECOVERY') else None

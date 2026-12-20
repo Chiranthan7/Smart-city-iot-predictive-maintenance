@@ -13,6 +13,12 @@ from pathlib import Path
 
 
 class Mailer:
+    """Sends e-mails, or writes them to the outbox as .eml files in dry-run mode (the default).
+
+    Real delivery needs `enabled: true` and `dry_run: false`; it uses the Resend HTTPS API when HSM_RESEND_API_KEY is
+    set, otherwise SMTP with STARTTLS. Credentials come only from environment variables.
+    """
+
     def __init__(self, cfg, sleep=time.sleep):
         self.cfg = cfg
         self.sleep = sleep
@@ -32,6 +38,7 @@ class Mailer:
         self.resend_from = os.environ.get('HSM_RESEND_FROM', 'Sensor Monitoring <onboarding@resend.dev>')
 
     def build(self, to, subject, text, html=None):
+        """Build a plain-text e-mail, with an optional HTML alternative part."""
         m = EmailMessage()
         m['From'] = self.sender
         m['To'] = ', '.join(to)
@@ -43,6 +50,10 @@ class Mailer:
         return m
 
     def send(self, to, subject, text, html=None, tag='msg'):
+        """Deliver one e-mail and return its status record (status, attempts, path, error).
+
+        Dry run: write `<tag>.eml` to the outbox. SMTP failures are retried with exponential back-off.
+        """
         m = self.build(to, subject, text, html)
         if self.dry:
             p = self.outbox / f'{tag}.eml'

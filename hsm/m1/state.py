@@ -316,6 +316,7 @@ def _f(x, fmt='{:.1%}'):
 
 
 def evidence(r):
+    """Plain-text evidence lines behind a device's current Module 1 state (availability, forecast, HMM link state)."""
     e = [
         f"state {r.current_state} as of {r.current_as_of:%Y-%m-%d %H:%M}",
         f"service availability last 24 h {_f(r.current_avail_svc_24h)} (reception {_f(r.current_avail_rx_24h)}, valid {_f(r.current_avail_valid_24h)}), last 28 d {_f(r.current_avail_svc_672h)}",

@@ -69,6 +69,8 @@ def clean(o):
 
 
 class SafeJSON(DefaultJSONProvider):
+    """Flask JSON provider that converts NaN, numpy values and timestamps into valid JSON."""
+
     sort_keys = False
 
     def dumps(self, obj, **kw):
@@ -100,6 +102,7 @@ class Store:
         self.load()
 
     def load(self):
+        """(Re)load every prepared table from the app-data folder into memory, under the lock."""
         rd = lambda n: (
             pd.read_parquet(self.dir / f'{n}.parquet') if (self.dir / f'{n}.parquet').exists() else pd.DataFrame()
         )
@@ -148,6 +151,7 @@ class Store:
             }
 
     def maybe_reload(self):
+        """Reload the tables when appdata/meta.json has changed (a live cycle wrote new data)."""
         try:
             if os.path.getmtime(self.dir / 'meta.json') != self.mtime:
                 self.load()
@@ -155,6 +159,7 @@ class Store:
             pass
 
     def as_of(self, s):
+        """The latest prepared hour at or before the requested time `s` (the newest hour if `s` is empty)."""
         t = pd.Timestamp(s) if s else pd.Timestamp(self.hours[-1])
         i = np.searchsorted(self.hours, np.datetime64(t), 'right') - 1
         return pd.Timestamp(self.hours[max(i, 0)])
@@ -183,6 +188,7 @@ class Store:
 
 
 def last_battery(st, dev, t):
+    """Latest battery reading of a device at or before `t`: (condition, value, local time), or None."""
     b = st.bat.get(str(dev))
     if b is None:
         return None
@@ -201,6 +207,9 @@ def position_at(store, dev, t):
 
 
 def sensor_card(r, D, t, store=None):
+    """Compact JSON-ready summary of one sensor for the map and lists: type, icon, traffic light, plain-language
+    status, battery, priority and its position at time `t` (devices can be moved).
+    """
     fam = r['family']
     d = D.loc[r['device_id']] if r['device_id'] in D.index else {}
     meas, icon, _ = plain.MEASURES.get(fam, (fam, '📟', (None, None)))
@@ -247,6 +256,11 @@ def sensor_card(r, D, t, store=None):
 
 
 def create_app(data_dir, live=None):
+    """Create the Flask app serving the prepared data in `data_dir`.
+
+    Every endpoint accepts `?as_of=<time>` and answers for the latest prepared hour at or before it (time travel).
+    `live` is an optional Live instance; without it the app only shows the prepared history.
+    """
     app = Flask(
         __name__,
         template_folder=str(Path(__file__).parent / 'templates'),
@@ -269,6 +283,7 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/meta')
     def meta():
+        """GET /api/meta: data period (first and last hour), sensor types with icons, and live-mode status."""
         fams = sorted(st.D.family.unique())
         return jsonify(
             meta=st.meta,
@@ -289,6 +304,7 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/state')
     def state():
+        """GET /api/state: every sensor card and gateway at the selected hour, traffic-light counts, open alerts and the priority list."""
         t = st.as_of(request.args.get('as_of'))
         cur = st.current(t)
         cards = [sensor_card(r, st.D, t, st) for r in cur.to_dict('records')]
@@ -310,6 +326,7 @@ def create_app(data_dir, live=None):
         )
 
     def gateways_at(t):
+        """Status of every gateway site at hour `t`: position, condition, last reception and expected traffic."""
         GH = st.GH[st.GH.hour_end <= t]
         if not len(GH):
             return []
@@ -338,6 +355,9 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/sensor/<dev>')
     def sensor(dev):
+        """GET /api/sensor/<dev>: everything the sensor panel shows at the selected hour: status card, AI forecasts,
+        120-day history charts, past outages, anomalies, battery detail, related e-mails, directions and technical details.
+        """
         t = st.as_of(request.args.get('as_of'))
         cur = st.current(t)
         row = cur[cur.device_id == dev]
@@ -513,6 +533,7 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/gateway/<path:gid>')
     def gateway(gid):
+        """GET /api/gateway/<id>: gateway status, dependent sensors, 28-day reception history, recent interruptions and rate."""
         t = st.as_of(request.args.get('as_of'))
         G = [g for g in gateways_at(t) if g['id'] == gid]
         if not G:
@@ -557,6 +578,7 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/alerts')
     def alerts():
+        """GET /api/alerts: incidents open at the selected hour and the e-mails sent up to then."""
         t = st.as_of(request.args.get('as_of'))
         I = st.I.copy()
         opened = pd.to_datetime(I.opened_at)
@@ -606,6 +628,7 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/email/<int:nid>')
     def mail(nid):
+        """GET /api/email/<id>: subject, time, delivery status and text of one sent e-mail."""
         m = st.M[st.M.id == nid]
         n = st.N[st.N.id == nid]
         if not len(n):
@@ -619,6 +642,7 @@ def create_app(data_dir, live=None):
 
     @app.get('/api/quality')
     def quality():
+        """GET /api/quality: plain-language prediction-quality cards and the replay demonstrations."""
         return jsonify(
             cards=quality_cards(st.ev),
             demonstrations=recs(
@@ -641,6 +665,7 @@ def create_app(data_dir, live=None):
 
     @app.post('/api/check')
     def check():
+        """POST /api/check: start a monitoring cycle now (live mode only; 400 otherwise)."""
         if not live:
             return jsonify(
                 ok=False, message='Live monitoring is not configured. Start the app with --live-config.'
@@ -838,6 +863,7 @@ class Live:
         self.ev.set()
 
     def loop(self):
+        """Background thread: run one monitoring cycle, refresh the app data, then wait for the poll interval or a manual trigger."""
         from ..cli import monitor_once
         from .prepare import prepare
 
@@ -866,6 +892,7 @@ class Live:
 
 
 def main(argv=None):
+    """Command-line entry point: serve the web app with waitress (or Flask's server if waitress is missing)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--data', default='appdata')
     ap.add_argument('--host', default='127.0.0.1')

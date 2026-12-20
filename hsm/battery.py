@@ -25,6 +25,7 @@ LITHIUM = ['Dragino-SE0X-LB', 'Adeunis', 'Agvolution']
 
 
 def daily(devs):
+    """Daily battery table per device: minimum, maximum and median voltage, daily charge swing, and device temperature."""
     d = devs[(devs.dup_rank == 0)].copy()
     d['day'] = d.t.dt.floor('D')
     v = (
@@ -95,6 +96,9 @@ METHODS = ['persistence', 'theil_sen', 'local_linear_trend']
 
 
 def backtest(V):
+    """Walk-forward backtest of the battery-voltage forecasts for the 12 V lead-acid families: weekly forecast origins,
+    every horizon in BATTERY_FORECAST_DAYS and every method in METHODS; returns one row per forecast with its error.
+    """
     rows = []
     for dev, d in V[V.family.isin(LEAD_ACID)].groupby('device_id'):
         s = d.set_index('day').v_min.asfreq('D')
@@ -141,6 +145,12 @@ def condition_lead_acid(v):
 
 
 def assess(V, LV, as_of, choice):
+    """Battery assessment per device at `as_of`, using the forecasting method chosen per family (`choice`).
+
+    Lead-acid batteries get a condition, a voltage trend and the probability of crossing the critical level within
+    30 days; families whose battery signal cannot be measured are reported as 'not_measurable' with a note. No
+    voltage-to-percent conversion is invented.
+    """
     rows = []
     for fam, obs in BATTERY_OBSERVABILITY.items():
         if obs['signal'] is None:

@@ -157,6 +157,9 @@ MANUFACTURER = {
 
 
 def battery_daily_condition(fd):
+    """Daily battery condition per device: lead-acid families from the 7-day median resting voltage against the
+    LEAD_ACID_REST_V thresholds; reported battery levels (%) for families that send one.
+    """
     V = pd.read_parquet(f'{fd}/gold_battery_daily.parquet').sort_values(['device_id', 'day'])
     V['rest7'] = V.groupby('device_id').v_min.transform(lambda s: s.rolling(7, min_periods=3).median())
     T = LEAD_ACID_REST_V
@@ -182,6 +185,7 @@ def battery_daily_condition(fd):
 
 
 def anomaly_daily(fd):
+    """Daily measurement-anomaly summary per device (kinds, high severity) from the rule-based and station-level detectors."""
     R = pd.read_parquet(f'{fd}/gold_anom_rule_daily.parquet')
     R = R[R.severity.isin(['high', 'medium'])]
     a = (
@@ -213,6 +217,9 @@ def anomaly_daily(fd):
 
 
 def device_status(fd):
+    """Causal device-hour status table: Module 1 state joined with risk features, risk scores, gateway condition,
+    battery condition and anomaly flags. Daily quantities are used from the next day on, when they are complete.
+    """
     rd = lambda n: pd.read_parquet(f'{fd}/{n}.parquet')
     T = rd('gold_m1_state')
     RF = rd('gold_risk_features')[
@@ -456,6 +463,7 @@ def priority(snap):
 
 
 def gateway_priority(Gc):
+    """Rank gateways for maintenance: inactive ones first, more for long inactivity and many dependent sensors."""
     g = Gc.copy()
     bad = g.condition.isin(['inactive_gateway', 'inactive_unexplained', 'network_or_platform'])
     g['priority_score'] = np.where(

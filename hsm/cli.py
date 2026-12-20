@@ -49,6 +49,7 @@ def cmd_build(a):
 
 
 def cmd_analyse(a):
+    """`analyse`: run Module 1, gateway, battery, anomaly and risk analyses with their evaluations."""
     import run_anomaly
     import run_battery
     import run_gateway
@@ -66,6 +67,7 @@ def cmd_analyse(a):
 
 
 def cmd_train(a):
+    """`train`: refit the production models on all labelled data and save them."""
     from hsm import production
 
     print(
@@ -86,6 +88,7 @@ def cmd_replay(a):
 
 
 def cmd_dashboard(a):
+    """`dashboard`: build the static HTML dashboard and optionally serve it."""
     from hsm.dashboard import build
 
     out = build.build(a.foundation, a.replay, a.out, a.as_of)
@@ -111,6 +114,7 @@ def _engine(cfg, fd=None):
 
 
 def cmd_notify_test(a):
+    """`notify-test`: send one test e-mail through the configured channel (dry run unless enabled)."""
     from hsm.notify.mailer import Mailer
 
     cfg = load_cfg(a.config)['notifications']
@@ -268,6 +272,7 @@ def monitor_once(cfg, models, now=None):
 
 
 def cmd_monitor(a):
+    """`monitor`: run the live monitoring cycle every poll interval (or once with --once); errors do not stop the loop."""
     cfg = load_cfg(a.config)
     while True:
         try:
@@ -295,6 +300,7 @@ def cmd_app(a):
 
 
 def main(argv=None):
+    """Parse the command line and run the selected sub-command."""
     sys.path.insert(0, str(ROOT))
     ap = argparse.ArgumentParser(prog='hsm', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)

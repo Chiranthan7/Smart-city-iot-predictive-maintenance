@@ -38,6 +38,7 @@ KMAX = 20000
 
 
 def surv(A, B, pi):
+    """Survival curve of a silence under a 2-state HMM (transitions A, miss probabilities B, start pi): out[i] = P(silence lasts beyond i slots)."""
     v = (pi * (1 - B)) @ A * B
     v = v / v.sum()
     out = np.empty(KMAX)
@@ -52,6 +53,7 @@ def surv(A, B, pi):
 
 
 def fit_hmm2(m, seg, prev):
+    """Fit a 2-state categorical HMM (good / degraded link) to the report/miss sequence `m`, warm-started from the previous fit if given."""
     L = pd.Series(seg).value_counts(sort=False).sort_index().values
     inits = [(np.array([0.9, 0.1]), np.array([[0.95, 0.05], [0.2, 0.8]]), np.array([[0.9, 0.1], [0.3, 0.7]]))]
     if prev is not None:

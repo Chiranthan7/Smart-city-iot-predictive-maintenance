@@ -43,6 +43,9 @@ GW_EVENT_MIN_H = const(
 
 
 def site_hours(R, sites_reg):
+    """Hourly activity per gateway site from the radio records: records, distinct devices, median RSSI/SNR, expected
+    activity mu (trailing 168 h mean), probability of an empty hour, and how the site's dependent sensors behave.
+    """
     r = R[R.gw_site.notna() & (R.gw_site != 'unresolved')].copy()
     r['hour_end'] = r.t.dt.floor('h') + pd.Timedelta('1h')
     hrs = pd.date_range(r.hour_end.min(), r.hour_end.max(), freq='h')
@@ -121,6 +124,9 @@ def site_hours(R, sites_reg):
 
 
 def classify(A, net):
+    """Hourly gateway condition: 'insufficient_history', 'network_or_platform', 'inactive_gateway' (empty hour while its
+    sensors are heard elsewhere), 'inactive_unexplained', 'reduced_activity', 'low_traffic' or 'active'.
+    """
     A = A.merge(net[['hour_end', 'network_level']], on='hour_end', how='left')
     A['network_level'] = A.network_level.fillna(False)
     empty = (A.records == 0) & (A.p0 < GW_ALPHA)
@@ -147,6 +153,7 @@ def classify(A, net):
 
 
 def interruption_events(A):
+    """Consecutive inactive hours per gateway site, at least GW_EVENT_MIN_H long, as interruption events (start, end, kind)."""
     bad = A.condition.isin(['inactive_gateway', 'inactive_unexplained', 'network_or_platform'])
     rows = []
     for s, x in A.assign(bad=bad).groupby('gw_site'):
@@ -254,6 +261,7 @@ def sensor_dependence(Dp, as_of):
 
 
 def alternatives(R, as_of, days=28, min_share=0.05):
+    """Gateway sites that received at least `min_share` of each device's records in the last `days` days."""
     r = R[(R.t > as_of - pd.Timedelta(days=days)) & (R.t <= as_of) & R.gw_site.notna() & (R.gw_site != 'unresolved')]
     sh = r.groupby(['device_id', 'gw_site']).size() / r.groupby('device_id').size()
     sh = sh[sh >= min_share].reset_index(name='share')
@@ -261,6 +269,9 @@ def alternatives(R, as_of, days=28, min_share=0.05):
 
 
 def current(A, Ev, rates, sites, as_of, Dp):
+    """Gateway summary at `as_of`: current condition, last activity, 28-day active-hour share, signal medians and trend,
+    dependent sensors and the historical interruption rate.
+    """
     last = A[A.hour_end <= as_of].sort_values('hour_end').groupby('gw_site').tail(1).set_index('gw_site')
     act = A[(A.records > 0) & (A.hour_end <= as_of)].groupby('gw_site').hour_end.max().rename('last_activity')
     h28 = A[(A.hour_end > as_of - pd.Timedelta(days=28)) & (A.hour_end <= as_of)]

@@ -12,6 +12,7 @@ SOURCES = {'devices': 'devices_raw.csv', 'soil': 'bodenfeuchte_raw.csv', 'weathe
 
 
 def sha256(path, block=1 << 20):
+    """SHA-256 of a file (recorded in the manifest)."""
     h = hashlib.sha256()
     with open(path, 'rb') as f:
         for b in iter(lambda: f.read(block), b''):
@@ -20,6 +21,7 @@ def sha256(path, block=1 << 20):
 
 
 def find_gateway_file(raw_dir):
+    """Path of the official gateway-location CSV (`*Gateway_Standorte.csv`) in the raw folder."""
     hits = sorted(glob.glob(os.path.join(raw_dir, '*Gateway_Standorte*.csv')))
     if not hits:
         raise FileNotFoundError('gateway list not found')
@@ -27,6 +29,12 @@ def find_gateway_file(raw_dir):
 
 
 def build(raw_dir, out_dir, cutoff=None):
+    """Bronze layer: copy every raw CSV row verbatim (as text) to Parquet with DuckDB, adding `raw_row_id`
+    (`source:line`) and the parsed UTC time `t`.
+
+    With `cutoff`, only rows before that time are kept (state of knowledge at a moment). Returns the manifest:
+    file name, SHA-256, size and raw/bronze row counts per source, so every later table is traceable and reproducible.
+    """
     os.makedirs(out_dir, exist_ok=True)
     con = duckdb.connect()
     manifest = {}

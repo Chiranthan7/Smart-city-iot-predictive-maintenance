@@ -51,6 +51,10 @@ def warning_thresholds(fd, budget):
 
 
 def run(fd, out, start='2026-08-01', cfg=None):
+    """Run the integrated system hour by hour from `start`, using only information available at each hour, with
+    dry-run e-mail delivery. Writes warning thresholds, the hourly system table, incidents, notifications and the
+    replay evaluation to `out`.
+    """
     out = Path(out)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
@@ -304,6 +308,9 @@ CASES = [
 
 
 def demonstrations(fd, out, S):
+    """Find each demonstration case in the replay (for example a backend failure, a gateway outage, a predictive
+    warning) and record what the system knew when it first reacted and what happened afterwards; copies the e-mails.
+    """
     out = Path(out)
     I = pd.read_parquet(out / 'incidents.parquet')
     N = pd.read_parquet(out / 'notifications.parquet')

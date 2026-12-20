@@ -26,6 +26,7 @@ from ..schedule import slot_events
 
 
 def sum_powers(A, n):
+    """Closed form of A + A^2 + ... + A^n for a 2-state Markov transition matrix A."""
     a, b = A[0, 1], A[1, 0]
     if a + b < 1e-12:
         return n * np.eye(2)

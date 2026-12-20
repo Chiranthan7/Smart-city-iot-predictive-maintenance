@@ -152,6 +152,7 @@ def _f(x):
 
 
 def hours_text(h):
+    """Duration in hours as plain text ('less than an hour', '5 hours', '3 days')."""
     h = _f(h)
     if h is None:
         return 'unknown'
@@ -171,6 +172,7 @@ def ago(t, now):
 
 
 def interval_text(minutes):
+    """Reporting interval in minutes as plain text ('15 minutes', 'hour', '4 hours', 'day')."""
     m = int(minutes or 60)
     if m < 60:
         return f'{m} minutes'
@@ -182,6 +184,7 @@ def interval_text(minutes):
 
 
 def anomaly_text(kinds):
+    """Plain-language descriptions of a comma-separated list of anomaly kinds."""
     if not isinstance(kinds, str) or not kinds:
         return []
     out = []
@@ -347,6 +350,7 @@ DEFAULT_QUALITY = 'Too few past breakdowns of this sensor type to test the forec
 
 
 def status(row, now, fam):
+    """Plain-language status for the sensor panel: title, explanation, probable cause, what to do and whether a site visit is needed."""
     st = row.get('state') or 'insufficient_information'
     title, text = STATUS.get(st, (st, ''))
     un = None
@@ -372,6 +376,7 @@ def status(row, now, fam):
 
 
 def predictions(row, fam):
+    """Plain-language forecast items for the sensor panel (chance it stops soon, or is still down tomorrow / in 7 days), with a level."""
     st = row.get('state')
     out = []
     down = st in ('significant_interruption', 'backend_data_unavailable')

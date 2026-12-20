@@ -15,6 +15,7 @@ def _roll(g, col, w):
 
 
 def hourly_base(H):
+    """Rolling availability features per device and hour (service, reception, valid data, reporting mode) over several windows."""
     H = H.sort_values(['device_id', 'hour_end']).reset_index(drop=True)
     g = H.groupby('device_id', sort=False)
     out = H[['device_id', 'family', 'hour_end']].copy()
@@ -179,6 +180,7 @@ def targets(H):
 
 
 def build(H, L, U, soil, analytic_tab):
+    """Full Module 1 feature table: availability, outage history, radio and channel features plus analytic forecasts and eligibility flags."""
     base = hourly_base(H)
     X = pd.concat([base, outage_history(L, base), radio(U, base), channels_and_measurements(U, soil, base)], axis=1)
     X = X.merge(analytic_tab.drop(columns=['family']), on=['device_id', 'hour_end'], how='left')

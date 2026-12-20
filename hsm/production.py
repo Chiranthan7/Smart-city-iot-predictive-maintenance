@@ -18,6 +18,9 @@ from .m1 import models as m1m
 
 
 def train(fd, out_dir):
+    """Refit the selected risk models on all labelled data available now and save them with joblib to `out_dir`
+    (live scoring). The walk-forward evaluation is separate; this only produces the deployable models.
+    """
     fd = Path(fd)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

@@ -129,6 +129,7 @@ INFO = [
 
 
 def rule_daily(soil, wx, devs):
+    """Daily counts per device of every rule-based anomaly flag, with severity, probable cause and action."""
     out = []
     for tab, df in [('soil', soil), ('weather', wx), ('devices', devs)]:
         d = df[df.dup_rank == 0].copy()
@@ -154,6 +155,7 @@ def rule_daily(soil, wx, devs):
 
 
 def neighbour_residuals(wx, var, fam='MeteoHelix'):
+    """Hourly values of `var` per station and the residual against the median of the other stations (needs at least 5 reporting)."""
     w = wx[(wx.dup_rank == 0) & (wx.family == fam) & ~wx.flag_bad_packet.fillna(False)].copy()
     w['hour_end'] = w.t.dt.floor('h') + pd.Timedelta('1h')
     p = w.groupby(['hour_end', 'device_id'])[var].mean().unstack()
@@ -213,6 +215,7 @@ def detectors(r, acc, lam=None, debiased=True):
 
 
 def frozen_runs(wx, fam, var, n):
+    """Runs of at least `n` identical consecutive readings of `var` (frozen sensor); calm wind (0 m/s) is not counted."""
     w = wx[(wx.dup_rank == 0) & (wx.family == fam) & wx[var].notna()].sort_values(['device_id', 't'])
     if var == 'wind_ms':
         w = w[w[var] > 0]  # calm (0 m/s) is a valid repeated value, not a frozen sensor
@@ -363,6 +366,7 @@ def station_events(r_all, acc, var, fam):
 
 
 def wind_ratio_events(wx):
+    """Periods in which a wind station's smoothed daily mean departs from the fleet median by more than a factor of 1.5."""
     w = wx[(wx.dup_rank == 0) & (wx.family == 'MeteoWind')].copy()
     w['day'] = w.t.dt.floor('D')
     p = w.groupby(['day', 'device_id']).wind_ms.mean().unstack()
@@ -394,6 +398,7 @@ def wind_ratio_events(wx):
 
 
 def soil_jumps(soil, z=8.0):
+    """Abrupt soil-moisture jumps per probe and channel (robust z-score above `z`), excluding saturated and zero readings."""
     s = (
         soil[
             (soil.dup_rank == 0)

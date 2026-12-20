@@ -12,6 +12,9 @@ from .mailer import Mailer
 
 
 def send_samples(ncfg, data_dir, models_dir):
+    """Send the two [TEST] alert e-mails ("stopped working" and "may stop within 24 hours") for real sensors from the
+    prepared app data, using a throw-away incident store. Used by the web app's admin endpoint and `notify-sample`.
+    """
     d = Path(data_dir)
     n = dict(
         ncfg,

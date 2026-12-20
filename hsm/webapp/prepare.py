@@ -77,6 +77,12 @@ def _rd(fd, ed):
 
 
 def prepare(fd, rp, out, eval_dir=None):
+    """Build the web app's data folder `out` from a data foundation `fd` and a replay output `rp`.
+
+    Writes compact Parquet tables (hourly snapshots, devices with GPS positions taken from the data, daily series,
+    outages, anomalies, battery assessment, gateways, incidents, e-mails, radio network) plus evaluation.json and
+    meta.json. Snapshots are stored sorted and as float32/categories so the app fits small hosting plans.
+    """
     fd, rp, out = Path(fd), Path(rp), Path(out)
     ed = Path(eval_dir) if eval_dir else fd
     out.mkdir(parents=True, exist_ok=True)

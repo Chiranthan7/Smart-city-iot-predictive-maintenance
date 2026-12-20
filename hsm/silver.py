@@ -55,6 +55,10 @@ def _dup_rank(df, keys, value_cols):
 
 
 def devices(bronze_dir):
+    """Silver table for the device (radio / battery) stream: typed values, device id and family from the entity id,
+    duplicate classes (`dup_rank`), and record- and field-level flags (RSSI/SNR against LoRa SF12 reference limits,
+    sentinel temperatures, battery error codes, implausible remaining days, zero locations). Nothing is deleted.
+    """
     d = pd.read_parquet(f'{bronze_dir}/bronze_devices.parquet')
     dev, fam, chan, variant = _ids(d.entity_id)
     s = pd.DataFrame(
@@ -148,6 +152,10 @@ def parse_failed_insert(js):
 
 
 def soil(bronze_dir):
+    """Silver table for the soil-sensor stream: units harmonised (VWC %, EC in uS/cm), failed backend inserts parsed
+    and their values recovered (`rec_*`), duplicates ranked, and manufacturer-based validity flags (soil temperature
+    range, censored dry GWC, saturation, zero moisture, unscaled EC, stuck temperature). Raw columns are kept.
+    """
     d = pd.read_parquet(f'{bronze_dir}/bronze_soil.parquet')
     dev, fam, chan, variant = _ids(d.entity_id, d.device_eui.where(~d.device_eui.str.startswith('channel-', na=False)))
     n = lambda c: _num(d[c])
@@ -268,6 +276,9 @@ def soil(bronze_dir):
 
 
 def weather(bronze_dir):
+    """Silver table for the weather-station stream: typed values, duplicates ranked, plausibility flags (temperature,
+    pressure, rain, solar sentinel, bad packets) and wind direction masked only in calm conditions (`wind_dir_clean`).
+    """
     d = pd.read_parquet(f'{bronze_dir}/bronze_weather.parquet')
     fam = d.entity_id.str.split(':').str[3]
     n = lambda c: _num(d[c])

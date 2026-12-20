@@ -66,6 +66,7 @@ LOGIT_FEATS = [
 
 # ------------------------------------------------------------------ events and extra features
 def events(L):
+    """Declared outages from the silence table as events (onset, declaration, recovery, duration in hours)."""
     d = L[L.status == 'declared'][
         ['device_id', 'family', 'gap_id', 'onset', 'declared_at', 'recovered_at', 'scope_at_declaration', 'cause_hint']
     ].copy()
@@ -478,6 +479,7 @@ def km(durations, observed):
 
 
 def km_eval(ut, S, x):
+    """Evaluate a Kaplan-Meier survival curve (times `ut`, survival `S`) at the durations `x`."""
     if len(ut) == 0:
         return np.ones_like(x, dtype=float)
     i = np.searchsorted(ut, x, 'right') - 1
@@ -656,6 +658,7 @@ CAND_A = ['family_rate', 'device_hazard', 'logit_shared', 'gbm_shared', 'gbm_fam
 
 
 def scores(P, cands):
+    """AUC, PR-AUC, Brier score and related metrics for every candidate risk model per task, family, horizon and fold role."""
     rows = []
     for (task, fam, H, role), d in P[P.y.notna()].groupby(['task', 'family', 'H', 'role']):
         for c in cands:

@@ -108,6 +108,7 @@ def episodes(df, H, thr):
 
 
 def analytic_pred(df, name, H):
+    """Prediction of analytic model `name` at horizon H, with fall-backs (empirical-Bayes Markov, then 28-day availability); returns (prediction, covered mask)."""
     col = {'hmm2': f'hmm_E{H}', 'markov': f'mk_E{H}', 'eb_markov': f'eb_E{H}', 'bernoulli': f'bern_E{H}'}[name]
     p = df[col].copy()
     cov = p.notna()
@@ -231,6 +232,7 @@ LEVEL = dict(
 
 
 def metrics(y, p, thr):
+    """Error metrics of availability forecasts `p` against outcomes `y`: n, RMSE, MAE, bias, event rate (y below threshold) and AUC."""
     ok = ~np.isnan(p) & ~np.isnan(y)
     y, p, thr = y[ok], p[ok], thr[ok]
     ev = y < thr
@@ -250,6 +252,7 @@ def metrics(y, p, thr):
 
 
 def walk_forward(X):
+    """Walk-forward evaluation: for every horizon and fold (validation and test months) fit on earlier data, predict the fold."""
     starts = [pd.Timestamp(x) for x in M1_FOLDS['validation'] + M1_FOLDS['test']] + [pd.Timestamp(M1_FOLDS['end'])]
     role = {pd.Timestamp(x): 'validation' for x in M1_FOLDS['validation']} | {
         pd.Timestamp(x): 'test' for x in M1_FOLDS['test']
@@ -301,6 +304,7 @@ def choose(P, decision_time, default='eb_markov'):
 
 
 def score_table(P):
+    """Metrics for every candidate model per family, horizon and fold role (validation / test)."""
     rows = []
     for (fam, H, role), d in P[P.y.notna()].groupby(['family', 'H', 'role']):
         for c in CANDIDATES:

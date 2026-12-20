@@ -53,6 +53,7 @@ def _group_cols(g, cols, H):
 
 
 def perm_importance(model, Xte, yte, cols, H, rng, reps=3):
+    """Grouped permutation importance: RMSE increase when each feature group is shuffled jointly (`reps` repetitions)."""
     base = np.sqrt(np.mean((np.clip(model.predict(Xte[cols].astype(float)), 0, 1) - yte) ** 2))
     res = {}
     for g in GROUPS:
@@ -70,6 +71,9 @@ def perm_importance(model, Xte, yte, cols, H, rng, reps=3):
 
 
 def run(X, max_rows=20000, seed=0):
+    """Permutation importance per horizon for the shared model, trained on data before the test start and evaluated on
+    test origins (analysis only; at most `max_rows` test rows).
+    """
     rng = np.random.default_rng(seed)
     s = pd.Timestamp(M1_FOLDS['test'][0])
     rows = []
