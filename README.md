@@ -20,6 +20,17 @@ attention soon, green: working fine), with the LoRaWAN gateways that receive its
 |---|---|
 | ![Priority list](docs/images/priority_list.png) | ![Prediction quality](docs/images/predictions_tab.png) |
 
+## Team and my role
+
+Built at the Smart City Future Hackathon (Hildesheim, November 2026) by a team of two: **Chiranthan Gowda** and **Puneeth**.
+
+My part (Chiranthan):
+- **Data pipeline:** bronze/silver/gold layers, validation against manufacturer specifications, availability measures and
+  outage declaration (`hsm/bronze.py`, `hsm/silver.py`, `hsm/uplinks.py`, `hsm/schedule.py`, `hsm/outages.py`)
+- **Models:** outage forecasting with model selection on validation months, gateway, battery and anomaly analysis
+  (`hsm/m1/`, `hsm/risk.py`, `hsm/gateway.py`, `hsm/battery.py`, `hsm/anomaly.py`)
+- **Web server:** the Flask API behind the map and its deployment with Docker on Render (`hsm/webapp/`, `Dockerfile`)
+
 ## What it does
 
 | Area | What is implemented | Code |
