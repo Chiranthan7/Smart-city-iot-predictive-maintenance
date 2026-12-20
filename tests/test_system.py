@@ -9,8 +9,7 @@ from hsm.notify.engine import Engine, Store
 from hsm import risk, battery, anomaly, system, gateway
 
 ROOT = Path(__file__).resolve().parent.parent
-FD = Path(os.environ.get('HSM_FOUNDATION', '/home/claude/foundation'))
-RP = Path(os.environ.get('HSM_REPLAY', '/home/claude/replay'))
+from _paths import FOUNDATION as FD, REPLAY as RP
 need_fd = pytest.mark.skipif(not (FD / 'gold_radio_records.parquet').exists(), reason='foundation not built')
 need_rp = pytest.mark.skipif(not (RP / 'sys_device_hour.parquet').exists(), reason='replay not run')
 

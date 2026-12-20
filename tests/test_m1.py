@@ -5,7 +5,8 @@ import numpy as np, pandas as pd, pytest
 from hsm.m1 import analytic, models, state
 from hsm import config as C
 
-FD = os.environ.get('FOUNDATION', '/home/claude/foundation'); RAW = os.environ.get('RAW', '/mnt/user-data/uploads')
+from _paths import FOUNDATION, RAW, requires_foundation, requires_raw
+FD = str(FOUNDATION); RAW = str(RAW)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda n, d=FD: pd.read_parquet(f'{d}/{n}.parquet')
 
@@ -17,6 +18,7 @@ def test_sum_of_matrix_powers_closed_form():
         ref = sum(np.linalg.matrix_power(A, h) for h in range(1, n + 1))
         assert np.allclose(analytic.sum_powers(A, n), ref, atol=1e-8)
 
+@requires_foundation
 def test_markov_forecast_matches_explicit_chain():
     """add_forecasts closed form == explicit (1/n) e_last sum_h P^h [1,0]'"""
     X = rd('gold_m1_features'); r = X[X.family == 'MeteoHelix'].dropna(subset=['mk_E6', 'last_outcome']).sample(200, random_state=0)
@@ -28,6 +30,7 @@ def test_markov_forecast_matches_explicit_chain():
         ref = e @ sum(np.linalg.matrix_power(P, h) for h in range(1, n + 1)) @ np.array([1.0, 0.0]) / n
         assert abs(ref - row.mk_E6) < 1e-9
 
+@requires_foundation
 def test_hmm_forecast_matches_filter_state():
     """hmm_E = (1/n) alpha sum_h A^h d with alpha = (1 - p_bad, p_bad) and the fit in force at the hour end"""
     X = rd('gold_m1_features'); F = rd('gold_hmm_fits')
@@ -39,6 +42,7 @@ def test_hmm_forecast_matches_filter_state():
         ref = al @ sum(np.linalg.matrix_power(A, h) for h in range(1, n + 1)) @ d / n
         assert abs(ref - row.hmm_E24) < 1e-8 and abs(al @ A @ d - row.hmm_p_next) < 1e-10
 
+@requires_foundation
 def test_probabilities_and_counts_are_valid():
     X = rd('gold_m1_features')
     for c in [c for c in X.columns if c.startswith(('hmm_E', 'mk_E', 'eb_E', 'bern_E')) or c in ('hmm_p_bad', 'hmm_p_next', 'hmm_silence_surprise')]:
@@ -49,6 +53,7 @@ def test_probabilities_and_counts_are_valid():
     assert (X.d28[has] <= X.n28[has]).all()
     assert (X.n_DD + X.n_DM + X.n_MD + X.n_MM <= X.n28 + 1e-9)[has].all()
 
+@requires_foundation
 def test_targets_recompute():
     X = rd('gold_m1_features'); H = rd('gold_device_hour').set_index(['device_id', 'hour_end']).sort_index()
     r = X.dropna(subset=['y24']).sample(300, random_state=0)
@@ -63,10 +68,12 @@ def test_features_exclude_outcomes_and_hindsight():
     for f in feats:
         assert not f.startswith('y') and 'retro' not in f and f not in ('in_declared_outage', 'declared_scope', 'eligible_for_prediction'), f
 
+@requires_foundation
 def test_training_windows_are_purged():
     I = rd('gold_m1_fold_info')
     assert (pd.to_datetime(I.train_outcome_end_max) <= pd.to_datetime(I.fold)).all()
 
+@requires_foundation
 def test_model_choice_ignores_unclosed_outcomes():
     P = rd('gold_m1_predictions'); d = pd.Timestamp('2026-09-01')
     c1, u1 = models.choose(P, d)
@@ -76,6 +83,7 @@ def test_model_choice_ignores_unclosed_outcomes():
     assert c1 == c2 and u1 == u2
 
 # ---------- state logic and statistics ----------
+@requires_foundation
 def test_state_rules():
     T = rd('gold_m1_state')
     assert set(T.state) <= set(state.LIGHT) and (T.traffic_light == T.state.map(state.LIGHT)).all()
@@ -88,6 +96,7 @@ def test_state_rules():
     assert ((T.forecast_avail < T.tau) | (T.developing_silence & (T.hmm_silence_surprise < 0.01)))[dg].all()
     nm = T.state == 'normal'; assert ~(T.forecast_avail < T.tau)[nm].any() and ~T.reduced_mode[nm].any()
 
+@requires_foundation
 def test_period_statistics_reconcile():
     H = rd('gold_device_hour'); D = rd('gold_m1_period_daily'); W = rd('gold_m1_period_weekly')
     for S in (D, W):
@@ -112,6 +121,7 @@ def m1_runs():
         out[name] = d
     return out
 
+@requires_raw
 def test_m1_truncation_invariance(m1_runs):
     T0 = pd.Timestamp(CUT)
     Xf = rd('gold_m1_features', m1_runs['full']); Xc = rd('gold_m1_features', m1_runs['cut'])
@@ -135,6 +145,7 @@ def test_m1_truncation_invariance(m1_runs):
     ms = Tf[Tf.hour_end < T0].merge(Tc[Tc.hour_end < T0], on=['device_id', 'hour_end'], suffixes=('_f', '_c'))
     assert (ms.state_f == ms.state_c).all() and (ms.forecast_model_f.fillna('') == ms.forecast_model_c.fillna('')).all()
 
+@requires_raw
 def test_m1_reproducible(m1_runs):
     d = m1_runs['full']; e = tempfile.mkdtemp()
     import shutil; shutil.copytree(d, e, dirs_exist_ok=True)

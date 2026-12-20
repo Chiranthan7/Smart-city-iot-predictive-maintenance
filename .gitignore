@@ -9,3 +9,5 @@ state/
 outbox/
 config/hsm.yaml
 .DS_Store
+raw/
+replay/

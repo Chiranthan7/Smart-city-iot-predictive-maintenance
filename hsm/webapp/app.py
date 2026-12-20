@@ -5,7 +5,7 @@
 Without --live-config the app shows the prepared data (the historical replay up to the export end); a time slider shows the
 situation at any past hour. With --live-config a background thread runs the live monitoring cycle (ingest exports, models,
 e-mail notifications) every poll interval, refreshes `--data` and the app picks up the new state automatically."""
-import argparse, json, math, threading, time, os, traceback
+import argparse, hmac, json, math, threading, time, os, traceback
 from pathlib import Path
 import numpy as np, pandas as pd
 from flask import Flask, jsonify, request, render_template, abort
@@ -303,7 +303,7 @@ def create_app(data_dir, live=None):
         the same token in the request; recipients come only from the server configuration, never from the request."""
         tok = os.environ.get('HSM_ADMIN_TOKEN')
         if not tok: return jsonify(ok=False, message='Test e-mails are switched off: set HSM_ADMIN_TOKEN on the server.'), 403
-        if (request.get_json(silent=True) or {}).get('token') != tok: return jsonify(ok=False, message='Wrong admin code.'), 403
+        if not hmac.compare_digest(str((request.get_json(silent=True) or {}).get('token') or ''), tok): return jsonify(ok=False, message='Wrong admin code.'), 403
         if time.time() - last_test['t'] < 60: return jsonify(ok=False, message='Please wait a minute between test e-mails.'), 429
         last_test['t'] = time.time()
         from ..cli import load_cfg

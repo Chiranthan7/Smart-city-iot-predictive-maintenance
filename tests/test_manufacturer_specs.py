@@ -4,7 +4,8 @@ import os, re
 import numpy as np, pandas as pd, pytest
 from hsm import config as C
 
-FD = os.environ.get('FOUNDATION', '/home/claude/foundation')
+from _paths import FOUNDATION, requires_foundation
+FD = str(FOUNDATION)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda name: pd.read_parquet(f'{FD}/{name}.parquet')
 
@@ -28,6 +29,7 @@ def test_every_external_constant_is_sourced_and_documented():
         assert re.match(r'^(https://|file://)', url), sid
         assert sid in doc, f'source {sid} not listed in docs'
 
+@requires_foundation
 def test_manifest_records_sources():
     import json
     m = json.load(open(f'{FD}/manifest.json'))
@@ -35,6 +37,7 @@ def test_manifest_records_sources():
     assert all('sources' in v and 'verification' in v for v in m['constants'].values())
 
 # ---------- record-level validity ----------
+@requires_foundation
 def test_soil_temp_validity_uses_manufacturer_range(soil):
     rng = C.SPEC_SOIL_TEMP_C; phys = C.PLAUSIBLE['soil_temp_physical_c']
     lo = soil.family.map({k: v[0] for k, v in rng.items()}).fillna(phys[0])
@@ -46,6 +49,7 @@ def test_soil_temp_validity_uses_manufacturer_range(soil):
     assert (soil.flag_soil_temp_exposure_suspected == (t.notna() & ~exp_oos & ~t.between(*phys))).all()
     assert (soil.soil_temp_range_source == np.where(soil.family.isin(list(rng)), 'manufacturer', 'physical')).all()
 
+@requires_foundation
 def test_uplink_record_validity_follows_record_flags(soil):
     L = rd('gold_uplink_records'); L = L[L.source == 'soil'].set_index('raw_row_id')
     s = soil.set_index('raw_row_id').loc[L.index]
@@ -56,6 +60,7 @@ def test_uplink_record_validity_follows_record_flags(soil):
     assert L.valid[only_exp.values].all()
 
 # ---------- field-level clean columns (raw kept unchanged) ----------
+@requires_foundation
 def test_clover_fields(soil, dev):
     cl = soil[soil.family == 'CloverSoilSensor']
     assert (cl.flag_gwc_censored_dry == ((cl.gwc == 0) & ~cl.flag_rawfreq_fault)).all()
@@ -70,6 +75,7 @@ def test_clover_fields(soil, dev):
     assert (dev.battery_remaining_days_clean[ok] == rd_[ok]).all()
     assert dev.battery_remaining_days_clean.max() <= C.CLOVER_RATED_LIFE_DAYS
 
+@requires_foundation
 def test_dragino_ec(soil):
     g = soil.flag_ec_suspected_unscaled
     assert (soil.family[g] == 'Dragino-SE0X-LB').all()
@@ -79,6 +85,7 @@ def test_dragino_ec(soil):
     assert np.allclose(dr.ec_us_cm, dr.ec * C.DRAGINO_EC_STORAGE['to_us_cm'])
     assert soil.ec_us_cm[soil.family != 'Dragino-SE0X-LB'].isna().all()
 
+@requires_foundation
 def test_wind_direction_masked_only_in_calm(wx):
     mw = wx[wx.family == 'MeteoWind']
     calm = mw.wind_ms <= C.WIND_CALM_MS
@@ -90,12 +97,14 @@ def test_wind_direction_masked_only_in_calm(wx):
     assert mw.wind_ms[mw.wind_ms > 0].min() >= 0.35
     assert not wx[wx.family != 'MeteoWind'].flag_wind_calm.any()
 
+@requires_foundation
 def test_sentinel_temperature(dev):
     assert dev.device_temp_c_clean[dev.flag_temp_sentinel].isna().all()
     ok = ~dev.flag_temp_sentinel & dev.device_temp_c.notna()
     assert (dev.device_temp_c_clean[ok] == dev.device_temp_c[ok]).all()
 
 # ---------- radio ----------
+@requires_foundation
 def test_radio_flags(dev):
     U = rd('gold_uplinks'); R = C.RADIO_LIMITS
     assert (U.flag_snr_below_sf12_reference_floor == (U.snr_max < R['snr_floor_sf12_db'])).all()
@@ -108,12 +117,14 @@ def test_radio_flags(dev):
     assert (dev.flag_snr_below_sf12_reference_floor == (dev.snr < R['snr_floor_sf12_db'])).all()
 
 # ---------- reporting modes / battery ----------
+@requires_foundation
 def test_mode_meaning_only_for_documented_modes():
     H = rd('gold_device_hour')
     exp = pd.Series(list(zip(H.family, H.svc_mode_min))).map(C.MODE_MEANING)
     assert ((H.svc_mode_meaning.values == exp.values) | (pd.isna(H.svc_mode_meaning.values) & exp.isna().values)).all()
     assert set(H.svc_mode_meaning.dropna()) <= set(C.MODE_MEANING.values())
 
+@requires_foundation
 def test_battery_observability_covers_every_family(dev):
     fams = set(C.NOMINAL_MIN)
     assert set(C.BATTERY_OBSERVABILITY) == fams

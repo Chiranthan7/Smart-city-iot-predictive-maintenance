@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      # The raw sensor exports are not in the repository: tests that need them are skipped with a reason.
+      # Unit tests, notification/e-mail logic (dry run only) and the web-app API tests on appdata/ run here.
+      - name: Run tests
+        run: pytest -q -rs tests
+      - name: Smoke-test the web app
+        run: |
+          python -m hsm.cli app --data appdata --port 8050 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8050/api/meta > /dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8050/api/meta | python -c "import json,sys; d=json.load(sys.stdin); assert d['meta']['devices'] > 0; print('devices:', d['meta']['devices'])"
+          curl -sf "http://127.0.0.1:8050/api/state" > /dev/null

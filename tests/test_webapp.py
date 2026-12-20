@@ -3,8 +3,8 @@ import json, os, math
 from pathlib import Path
 import pandas as pd, pytest
 
-APPDATA = Path(os.environ.get('HSM_APPDATA', '/home/claude/appdata'))
-pytestmark = pytest.mark.skipif(not (APPDATA / 'snapshots.parquet').exists(), reason='appdata not prepared')
+from _paths import APPDATA, requires_appdata
+pytestmark = requires_appdata
 
 @pytest.fixture(scope='module')
 def client():

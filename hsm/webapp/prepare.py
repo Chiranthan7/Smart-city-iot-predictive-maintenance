@@ -118,7 +118,7 @@ def prepare(fd, rp, out, eval_dir=None):
     if m1.exists(): ev['m1'] = json.load(open(m1))
     json.dump(ev, open(out / 'evaluation.json', 'w'), default=str)
     meta = dict(first_hour=str(S.hour_end.min()), last_hour=str(S.hour_end.max()), prepared_at=str(pd.Timestamp.now('UTC').tz_localize(None).floor('s')),
-                source_foundation=str(fd), source_replay=str(rp), devices=int(S.device_id.nunique()))
+                source_foundation=Path(fd).name, source_replay=Path(rp).name, devices=int(S.device_id.nunique()))
     json.dump(meta, open(out / 'meta.json', 'w'), indent=1)
     return meta
 
