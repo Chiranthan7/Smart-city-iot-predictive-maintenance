@@ -3,7 +3,11 @@
   - the Resend HTTPS API (HSM_RESEND_API_KEY), for hosts that block SMTP ports (Render free plan).
 Retries with exponential backoff; every attempt's status is returned."""
 
-import os, smtplib, ssl, time, uuid
+import os
+import smtplib
+import ssl
+import time
+import uuid
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -67,7 +71,9 @@ class Mailer:
         return dict(status='failed', attempts=self.max_attempts, path=None, error=err)
 
     def _send_resend(self, to, subject, text, html):
-        import json, urllib.request, urllib.error
+        import json
+        import urllib.error
+        import urllib.request
 
         body = json.dumps(
             dict(**{'from': self.resend_from}, to=list(to), subject=subject, text=text, html=html or None)

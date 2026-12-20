@@ -7,13 +7,15 @@ Two schedules are tracked for every device:
 A slot is 'known missed' once its due time + grace has passed; an arrival within the grace window of the previous filled slot
 is an EXCESS report (tracked separately, never counted as availability). Both availabilities are therefore bounded in [0, 1]."""
 
-import numpy as np, pandas as pd
+import numpy as np
+import pandas as pd
+
 from .config import (
-    NOMINAL_MIN,
     ALT_MODES_MIN,
     MODE_ENTER_CONSECUTIVE,
-    MODE_TOLERANCE_FRAC,
     MODE_EXIT_FACTOR,
+    MODE_TOLERANCE_FRAC,
+    NOMINAL_MIN,
     SLOT_GRACE_FRAC,
 )
 
@@ -71,7 +73,7 @@ def infer_device(t, fam, obs_end, mode_given=None):
     G['anchor_t'] = t[G.anchor_idx.values]
     G['next_t'] = np.where(G.open, np.datetime64('NaT'), t[np.maximum(G.next_idx.values, 0)])
     # slots: missed slots j=1..k-1 with deadline anchor + (j+g)*interval; closed gaps fill one slot at arrival
-    for sch, col in [('svc', None), ('mode', 'mode_min')]:
+    for sch, _col in [('svc', None), ('mode', 'mode_min')]:
         iv = np.full(len(G), float(m0)) if sch == 'svc' else G.mode_min.values
         k_closed = np.maximum(np.floor(G.dt_min.values / iv - g) + 1, 1)  # = round(dt/iv) for closed gaps
         missed_closed = k_closed - 1

@@ -1,7 +1,11 @@
 """Component 2: gateway monitoring.  usage: python run_gateway.py --foundation <dir>"""
 
-import argparse, json, time
-import numpy as np, pandas as pd
+import argparse
+import json
+import time
+
+import pandas as pd
+
 from hsm import gateway
 
 

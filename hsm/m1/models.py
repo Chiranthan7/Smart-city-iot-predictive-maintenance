@@ -11,11 +11,15 @@ Candidates span the pooling spectrum:
 Fold k: test origins in [s_k, s_{k+1}); training origins with hour_end + H <= s_k (purged). Model choice per family x horizon on
 validation folds only; the test folds are never used for any choice."""
 
-import numpy as np, pandas as pd, warnings
+import warnings
+
+import numpy as np
+import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.isotonic import IsotonicRegression
-from sklearn.metrics import roc_auc_score, average_precision_score
-from ..config import NOMINAL_MIN, M1_HORIZONS_H, M1_SUPERVISED_MIN, M1_DEGRADED_Q, M1_FOLDS, RADIO_METRICS
+from sklearn.metrics import average_precision_score, roc_auc_score
+
+from ..config import M1_DEGRADED_Q, M1_FOLDS, M1_HORIZONS_H, M1_SUPERVISED_MIN, NOMINAL_MIN, RADIO_METRICS
 
 warnings.filterwarnings('ignore')
 

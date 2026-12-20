@@ -1,11 +1,15 @@
 """Tests for the manufacturer-informed rules (config SOURCES / SPEC_* / RADIO_* / BATTERY_OBSERVABILITY).
 run:  FOUNDATION=/path/to/foundation pytest -q tests/test_manufacturer_specs.py"""
 
-import os, re
-import numpy as np, pandas as pd, pytest
-from hsm import config as C
+import os
+import re
 
+import numpy as np
+import pandas as pd
+import pytest
 from _paths import FOUNDATION, requires_foundation
+
+from hsm import config as C
 
 FD = str(FOUNDATION)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +45,7 @@ def test_every_external_constant_is_sourced_and_documented():
             }, name
         if c['sources']:
             assert name in doc, f'{name} not documented'
-    for sid, (title, url) in C.SOURCES.items():
+    for sid, (_title, url) in C.SOURCES.items():
         assert re.match(r'^(https://|file://)', url), sid
         assert sid in doc, f'source {sid} not listed in docs'
 

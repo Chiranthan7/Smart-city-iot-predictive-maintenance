@@ -2,8 +2,10 @@
 Targets: y_H = realized SERVICE availability over (h, h+H]: sum filled / sum expected nominal slots of the next H hours; defined only
 when all H hours are complete and observed (no censored outcomes)."""
 
-import numpy as np, pandas as pd
-from ..config import NOMINAL_MIN, SLOT_GRACE_FRAC, M1_HORIZONS_H, RADIO_METRICS
+import numpy as np
+import pandas as pd
+
+from ..config import M1_HORIZONS_H, NOMINAL_MIN, RADIO_METRICS, SLOT_GRACE_FRAC
 
 ROLL = [1, 6, 24, 72, 168, 672]
 
@@ -46,8 +48,6 @@ def hourly_base(H):
     # fleet context: share of OTHER family devices in a developing silence or declared outage at h
     bad = (H.developing_silence | H.in_declared_outage).astype(float)
     act = H.service_started.astype(float)
-    k = H.groupby(['family', 'hour_end'])
-    nb = k[[]].ngroup()
     sb = bad.groupby([H.family, H.hour_end]).transform('sum') - bad
     sa = act.groupby([H.family, H.hour_end]).transform('sum') - act
     out['fleet_bad_share'] = sb / sa.replace(0, np.nan)

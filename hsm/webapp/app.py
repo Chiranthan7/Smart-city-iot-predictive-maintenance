@@ -6,11 +6,21 @@ Without --live-config the app shows the prepared data (the historical replay up 
 situation at any past hour. With --live-config a background thread runs the live monitoring cycle (ingest exports, models,
 e-mail notifications) every poll interval, refreshes `--data` and the app picks up the new state automatically."""
 
-import argparse, hmac, json, math, threading, time, os, traceback
+import argparse
+import hmac
+import json
+import math
+import os
+import threading
+import time
+import traceback
 from pathlib import Path
-import numpy as np, pandas as pd
-from flask import Flask, jsonify, request, render_template, abort
+
+import numpy as np
+import pandas as pd
+from flask import Flask, abort, jsonify, render_template, request
 from flask.json.provider import DefaultJSONProvider
+
 from .. import system
 from ..config import NOMINAL_MIN
 from . import plain

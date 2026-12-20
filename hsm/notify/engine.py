@@ -11,12 +11,16 @@ are sent as ONE e-mail listing every affected device.
 Actual outage incidents (SENSOR_DOWN, BACKEND_FAILURE, GATEWAY_DOWN, NETWORK_OUTAGE) depend only on the observed state, never on
 predicted risk. Everything is persisted in SQLite (incidents, notifications)."""
 
-import json, sqlite3, math
+import json
+import sqlite3
 from pathlib import Path
-import numpy as np, pandas as pd
+
+import numpy as np
+import pandas as pd
 from jinja2 import Environment, FileSystemLoader
+
 from ..config import NOMINAL_MIN
-from ..system import MANUFACTURER, ACTIONS
+from ..system import ACTIONS, MANUFACTURER
 
 CRITICAL = {
     'SENSOR_DOWN',

@@ -1,7 +1,9 @@
 """Radio-network helpers: signal classes and the within-sensor distance effect."""
 
-import numpy as np, pandas as pd
-from hsm.network import signal_class, within_device_slope, haversine_m
+import numpy as np
+import pandas as pd
+
+from hsm.network import haversine_m, signal_class, within_device_slope
 
 
 def test_signal_classes_follow_datasheet_limits():

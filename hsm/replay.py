@@ -2,13 +2,16 @@
 only what was observable then (all inputs are causal tables), with dry-run e-mail delivery. Evaluation of notifications and
 demonstration cases ('what the system knew' vs 'what happened next')."""
 
-import json, shutil
+import json
+import shutil
 from pathlib import Path
-import numpy as np, pandas as pd
-from . import system, risk
+
+import numpy as np
+import pandas as pd
+
+from . import risk, system
 from .notify.engine import Engine, Store
 from .notify.mailer import Mailer
-from .config import NOMINAL_MIN
 
 
 def warning_thresholds(fd, budget):

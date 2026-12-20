@@ -4,13 +4,17 @@ Model types follow the evaluation: shared gradient boosting for interruption ris
 the gamma-Poisson device hazard otherwise; Kaplan-Meier (family) for continued unavailability; the M1 availability forecast uses the
 individual / hierarchical analytic models (no training) unless a supervised model was selected for the family."""
 
-import json, joblib
+import json
 from pathlib import Path
-import numpy as np, pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+
 from . import risk
-from .m1 import models as m1m
 from .config import NOMINAL_MIN, SLOT_GRACE_FRAC
+from .m1 import models as m1m
 
 
 def train(fd, out_dir):

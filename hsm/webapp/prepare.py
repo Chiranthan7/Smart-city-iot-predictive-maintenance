@@ -5,11 +5,16 @@
 `replay` may be the historical replay folder or the live-state folder written by `hsm.cli monitor` (same tables).
 Nothing is re-modelled here: the app shows exactly what the models and the incident engine produced."""
 
-import argparse, json, shutil
+import argparse
+import json
+import shutil
 from pathlib import Path
-import numpy as np, pandas as pd
+
+import numpy as np
+import pandas as pd
+
 from .. import system
-from ..config import NOMINAL_MIN, BATTERY_OBSERVABILITY
+from ..config import BATTERY_OBSERVABILITY, NOMINAL_MIN
 
 SNAP_COLS = [
     'device_id',
@@ -200,7 +205,8 @@ def prepare(fd, rp, out, eval_dir=None):
         shutil.copy(rp / 'demonstrations.parquet', out)
     # e-mail texts (dry-run outbox) so the app can show exactly what was sent
     if (out / 'notifications.parquet').exists():
-        import email, email.policy
+        import email
+        import email.policy
 
         N = pd.read_parquet(out / 'notifications.parquet')
         txt = []

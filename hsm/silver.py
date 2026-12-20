@@ -4,15 +4,20 @@ Two levels of validity:
   record level  (flag_* used by uplinks.data_valid): the whole packet is corrupt / beyond the manufacturer range / stuck.
   field level   (*_clean columns): one field is unusable (sentinel, censored, undefined, glitch); the raw column is kept unchanged."""
 
-import numpy as np, pandas as pd, duckdb
+import json
+import re
+
+import numpy as np
+import pandas as pd
+
 from .config import (
-    PLAUSIBLE,
-    TEMP_STUCK_READINGS,
-    SPEC_SOIL_TEMP_C,
     CLOVER_RATED_LIFE_DAYS,
-    WIND_CALM_MS,
-    RADIO_LIMITS,
     DRAGINO_EC_STORAGE,
+    PLAUSIBLE,
+    RADIO_LIMITS,
+    SPEC_SOIL_TEMP_C,
+    TEMP_STUCK_READINGS,
+    WIND_CALM_MS,
 )
 
 DRAGINO = 'a84041b9706025c6'
@@ -107,8 +112,6 @@ def devices(bronze_dir):
     return s
 
 
-import json, re
-
 NGSI_FIELDS = {
     'soilMoistureVwc': 'rec_vwc',
     'soilTemperature': 'rec_soil_temp',
@@ -194,7 +197,7 @@ def soil(bronze_dir):
     s['vwc_pct'] = s.vwc_pct.fillna(s.vwc10)
     s['soil_temp_c'] = s.soil_temp_raw.fillna(s.soil_temp10)
     P = PLAUSIBLE
-    s['flag_saturated'] = (s.family == 'Sensoterra') & (s.saturation_overshot == True)
+    s['flag_saturated'] = (s.family == 'Sensoterra') & (s.saturation_overshot == True)  # noqa: E712 (element-wise; NaN -> False)
     s['flag_zero_moisture'] = ((s.family == 'Sensoterra') & (s.vwc_raw == 0)) | (
         (s.family == 'CloverSoilSensor') & (s.gwc == 0)
     )

@@ -13,9 +13,17 @@ python -m hsm.cli prepare --foundation FD --replay RD --out appdata       # data
 python -m hsm.cli app --data appdata [--port 8050] [--live-config CFG --models MD]   # interactive web app
 """
 
-import argparse, json, os, sys, time, shutil, subprocess
+import argparse
+import json
+import os
+import shutil
+import sys
+import time
 from pathlib import Path
-import numpy as np, pandas as pd, yaml
+
+import numpy as np
+import pandas as pd
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -41,7 +49,11 @@ def cmd_build(a):
 
 
 def cmd_analyse(a):
-    import run_m1, run_risk, run_gateway, run_battery, run_anomaly
+    import run_anomaly
+    import run_battery
+    import run_gateway
+    import run_m1
+    import run_risk
 
     for f in (
         lambda: run_m1.main(a.foundation, not a.no_importance),
@@ -79,7 +91,8 @@ def cmd_dashboard(a):
     out = build.build(a.foundation, a.replay, a.out, a.as_of)
     print(out)
     if a.serve:
-        import http.server, functools
+        import functools
+        import http.server
 
         d = str(Path(out).resolve().parent)
         h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=d)
@@ -88,9 +101,9 @@ def cmd_dashboard(a):
 
 
 def _engine(cfg, fd=None):
+    from hsm import system
     from hsm.notify.engine import Engine, Store
     from hsm.notify.mailer import Mailer
-    from hsm import system
 
     n = cfg['notifications']
     loc = system.device_locations(fd) if fd else {}
@@ -181,7 +194,10 @@ def _write_live_state(cfg, S, fd, keep_days=28):
 def monitor_once(cfg, models, now=None):
     """one live cycle: check the feed, ingest exports up to 'now' (reporting deadlines are evaluated against now, so a silent device
     keeps accumulating missed reports), recompute components, score with the production models, notify, rebuild the dashboard."""
-    import run_foundation, run_gateway, run_battery, run_anomaly
+    import run_anomaly
+    import run_battery
+    import run_foundation
+    import run_gateway
     from hsm import system
     from hsm.notify.engine import Engine, Store
     from hsm.notify.mailer import Mailer

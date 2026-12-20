@@ -1,9 +1,12 @@
 """Component 4: measurement anomalies.  usage: python run_anomaly.py --foundation <dir>"""
 
-import argparse, time
-import numpy as np, pandas as pd
+import argparse
+import time
+
+import pandas as pd
+
 from hsm import anomaly
-from hsm.config import SPEC_ACCURACY, M1_FOLDS
+from hsm.config import M1_FOLDS, SPEC_ACCURACY
 
 
 def main(fd):

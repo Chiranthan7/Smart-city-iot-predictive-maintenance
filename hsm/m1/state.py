@@ -14,8 +14,10 @@ State (priority order, all observable at the hour end):
   normal                    otherwise
 Traffic light: normal green, degraded / reduced mode yellow, interruption / backend red, insufficient grey."""
 
-import numpy as np, pandas as pd
-from ..config import NOMINAL_MIN, M1_HORIZONS_H, M1_PRIMARY_H, SLOT_GRACE_FRAC
+import numpy as np
+import pandas as pd
+
+from ..config import M1_PRIMARY_H, NOMINAL_MIN
 from .models import tau
 
 LIGHT = dict(

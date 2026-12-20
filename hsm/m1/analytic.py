@@ -17,10 +17,12 @@ Models (n = slots in the horizon):
   c_n = lam (1 - lam^n) / (1 - lam).
 Silence surprise: S(k) = P(a silence lasts >= k slots | normal behaviour) under the HMM fit in force."""
 
-import numpy as np, pandas as pd
-from ..config import NOMINAL_MIN, M1_HORIZONS_H, M1_WINDOW_D, M1_EB_KAPPA_BOUNDS
-from ..schedule import slot_events
+import numpy as np
+import pandas as pd
+
+from ..config import M1_EB_KAPPA_BOUNDS, M1_HORIZONS_H, M1_WINDOW_D, NOMINAL_MIN
 from ..outages import surv
+from ..schedule import slot_events
 
 
 def sum_powers(A, n):
@@ -128,7 +130,6 @@ def device(G, fits, hrs, fam, rx_mode):
         out['hmm_available'] = ok
         out['hmm_p_bad'] = np.where(ok, a_bad, np.nan)
         out['hmm_fit_idx'] = np.where(ok, fh, -1)
-        nf = len(par)
         Hs = M1_HORIZONS_H[fam]
         Ad = np.stack([A @ d for A, d in par])  # one-step: alpha . A . d
         MH = {

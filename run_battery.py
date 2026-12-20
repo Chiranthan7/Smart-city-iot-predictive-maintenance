@@ -1,7 +1,11 @@
 """Component 3: battery health.  usage: python run_battery.py --foundation <dir>"""
 
-import argparse, json, time
+import argparse
+import json
+import time
+
 import pandas as pd
+
 from hsm import battery
 
 

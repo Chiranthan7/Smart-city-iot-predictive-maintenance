@@ -1,16 +1,23 @@
 """Tests for components 2-10: notifications (no real e-mail is ever sent), mailer, risk utilities, gateway causality,
 battery (no percentages / no invented crossing dates), anomaly detectors, integration (overall light, priority), dashboard."""
 
-import os, re, json, smtplib
+import json
+import os
+import re
+import smtplib
 from pathlib import Path
-import numpy as np, pandas as pd, pytest
 
-from hsm.notify.mailer import Mailer
+import numpy as np
+import pandas as pd
+import pytest
+
+from hsm import anomaly, battery, gateway, risk, system
 from hsm.notify.engine import Engine, Store
-from hsm import risk, battery, anomaly, system, gateway
+from hsm.notify.mailer import Mailer
 
 ROOT = Path(__file__).resolve().parent.parent
-from _paths import FOUNDATION as FD, REPLAY as RP
+from _paths import FOUNDATION as FD
+from _paths import REPLAY as RP
 
 need_fd = pytest.mark.skipif(not (FD / 'gold_radio_records.parquet').exists(), reason='foundation not built')
 need_rp = pytest.mark.skipif(not (RP / 'sys_device_hour.parquet').exists(), reason='replay not run')
@@ -390,7 +397,7 @@ def test_priority_ranks_outage_first():
 
 @need_rp
 def test_replay_outputs_consistent():
-    ev = json.load(open(RP / 'replay_evaluation.json'))
+    assert json.load(open(RP / 'replay_evaluation.json')), 'replay evaluation is empty'
     log = pd.read_parquet(RP / 'notification_log.parquet')
     assert set(log.status) <= {'dry_run'}, 'replay must never send real e-mail'
     assert (log.groupby(['subject', 'hour']).size() <= 1).all()  # no duplicate e-mails
@@ -426,7 +433,6 @@ def test_feed_stale_incident_once_then_recovery(tmp_path):
 
 
 def test_feed_status_record_age_and_file_time(tmp_path):
-    import time as _t
     from hsm.cli import feed_status
 
     for fn, t in [
@@ -520,7 +526,8 @@ def test_alert_email_has_location_directions_and_detection(tmp_path):
     e = policy_engine(tmp_path)
     e.step(H(0), S_(row(dev='d0')), G0, {}, {})
     e.step(H(1), S_(row(dev='d1', state='significant_interruption', p_still_down_24h=0.8)), G0, {}, {})
-    import email, email.policy
+    import email
+    import email.policy
 
     m = email.message_from_bytes(
         sorted((tmp_path / 'outbox').glob('*OPEN*.eml'))[0].read_bytes(), policy=email.policy.default

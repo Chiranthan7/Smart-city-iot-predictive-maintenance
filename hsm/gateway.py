@@ -17,9 +17,11 @@ hour condition of a monitored site (priority):
   active / low_traffic  (low_traffic: mu < 1, not monitorable hour by hour)
 gateway interruption event: >= 2 consecutive hours inactive_gateway / inactive_unexplained / network_or_platform."""
 
-import numpy as np, pandas as pd
+import numpy as np
+import pandas as pd
 from scipy.stats import poisson
-from .config import const, NETWORK_SILENT_SHARE
+
+from .config import const
 
 GW_ALPHA = const(
     'GW_ALPHA',

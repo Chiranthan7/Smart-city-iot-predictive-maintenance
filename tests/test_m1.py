@@ -1,12 +1,18 @@
 """Module 1 tests: mathematics, causality, purging, state logic, statistics.
 run:  FOUNDATION=<full foundation with M1 outputs> RAW=<raw dir> pytest -q tests/test_m1.py"""
 
-import os, sys, subprocess, tempfile
-import numpy as np, pandas as pd, pytest
-from hsm.m1 import analytic, models, state
-from hsm import config as C
+import os
+import subprocess
+import sys
+import tempfile
 
+import numpy as np
+import pandas as pd
+import pytest
 from _paths import FOUNDATION, RAW, requires_foundation, requires_raw
+
+from hsm import config as C
+from hsm.m1 import analytic, models, state
 
 FD = str(FOUNDATION)
 RAW = str(RAW)

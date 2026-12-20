@@ -2,9 +2,15 @@
 subset of devices into a temporary directory (with and without a cutoff) and compare.
 run:  FOUNDATION=/path/to/foundation RAW=/path/to/raw pytest -q tests"""
 
-import os, json, hashlib, subprocess, sys, tempfile
-import numpy as np, pandas as pd, pytest
+import json
+import os
+import subprocess
+import sys
+import tempfile
 
+import numpy as np
+import pandas as pd
+import pytest
 from _paths import FOUNDATION, RAW, requires_foundation, requires_raw
 
 FD = str(FOUNDATION)

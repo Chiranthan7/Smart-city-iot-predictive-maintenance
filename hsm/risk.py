@@ -12,17 +12,21 @@ Tasks are kept separate (never pooled in one metric):
 Censoring: a target is defined only when its whole window is observed (window end <= data observation end) and, for
 prolonged / continuation targets, when the duration criterion is resolved before the observation end."""
 
-import numpy as np, pandas as pd, warnings
+import warnings
+
+import numpy as np
+import pandas as pd
 from scipy.stats import chi2
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
-from sklearn.metrics import roc_auc_score, average_precision_score, brier_score_loss, log_loss
-from .config import NOMINAL_MIN, M1_FOLDS, M1_SUPERVISED_MIN, SLOT_GRACE_FRAC, BATTERY_OBSERVABILITY, const
-from .m1.models import COMMON, RADIO, FAMILY_SPECIFIC, _usable, _weights
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from .config import M1_FOLDS, M1_SUPERVISED_MIN, NOMINAL_MIN, SLOT_GRACE_FRAC, const
+from .m1.models import COMMON, FAMILY_SPECIFIC, RADIO, _usable, _weights
 
 warnings.filterwarnings('ignore')
 

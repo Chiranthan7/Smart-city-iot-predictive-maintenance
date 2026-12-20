@@ -17,7 +17,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt ruff
+      - name: Lint and format check
+        run: |
+          ruff check .
+          ruff format --check .
       # The raw sensor exports are not in the repository: tests that need them are skipped with a reason.
       # Unit tests, notification/e-mail logic (dry run only) and the web-app API tests on appdata/ run here.
       - name: Run tests

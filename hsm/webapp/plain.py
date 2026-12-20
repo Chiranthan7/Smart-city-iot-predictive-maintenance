@@ -2,7 +2,8 @@
 Every sentence here is a translation of a model output or a rule result; nothing new is inferred."""
 
 import math
-import numpy as np, pandas as pd
+
+import pandas as pd
 
 MEASURES = {  # family -> (what it measures, icon, measurement labels for the two daily series)
     'Sensoterra': ('Soil moisture', '💧', ('Soil moisture (%)', 'Soil temperature (°C)')),

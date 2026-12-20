@@ -11,7 +11,16 @@ select = ["E", "F", "W", "I", "B"]
 ignore = [
     "E501",   # long lines: the formatter wraps code; remaining long lines are strings and comments
     "E741",   # short names such as I, O, l are used for well-known tables in the models
+    "E731",   # small named lambdas are used as local formula helpers
+    "B905",   # zip() over arrays of equal length by construction
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E402"]
+# B023: the lambdas/functions are called immediately inside the same loop iteration (pandas transform/map,
+# a local helper), so the late-binding pitfall does not apply. Reviewed one by one.
+"hsm/m1/features.py" = ["B023"]
+"hsm/m1/models.py" = ["B023"]
+"hsm/production.py" = ["B023"]
+"hsm/replay.py" = ["B023"]
+"hsm/risk.py" = ["B023"]

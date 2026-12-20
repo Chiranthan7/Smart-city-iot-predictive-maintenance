@@ -1,9 +1,9 @@
 """Web app: API answers for every sensor, JSON is valid (no NaN), plain language, directions, no invented positions or battery levels."""
 
-import json, os, math
-from pathlib import Path
-import pandas as pd, pytest
+import json
 
+import pandas as pd
+import pytest
 from _paths import APPDATA, requires_appdata
 
 pytestmark = requires_appdata

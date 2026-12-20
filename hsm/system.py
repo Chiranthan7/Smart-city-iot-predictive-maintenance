@@ -7,9 +7,10 @@ Diagnosis: rule-based evidence model. Each candidate cause collects evidence ite
 Confidence is an evidence-strength class (high / medium / low), not a calibrated probability: there are no ground-truth cause
 labels. Severity (current problem), future risk and diagnostic confidence are separate columns."""
 
-import json
-import numpy as np, pandas as pd
-from .config import NOMINAL_MIN, LEAD_ACID_REST_V, BATTERY_OBSERVABILITY, const
+import numpy as np
+import pandas as pd
+
+from .config import BATTERY_OBSERVABILITY, LEAD_ACID_REST_V, NOMINAL_MIN, const
 
 PRIORITY_WEIGHTS = const(
     'PRIORITY_WEIGHTS',
@@ -468,8 +469,8 @@ def gateway_priority(Gc):
 def live_snapshot(fd, model_dir, warn_thr):
     """latest-hour status for live monitoring: Module 1 state from the analytic models (hierarchical EB-Markov forecast, no
     walk-forward table), production risk models, gateway / battery / anomaly components, diagnosis and overall light."""
+    from . import production, risk
     from .m1 import analytic, features, state
-    from . import risk, production
 
     rd = lambda n: pd.read_parquet(f'{fd}/{n}.parquet')
     H = rd('gold_device_hour')

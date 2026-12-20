@@ -2,8 +2,10 @@
 belong to one uplink. Every record is linked (uplink_records) so the evidence for each uplink stays traceable.
 Gateway sites are assigned causally (a site is only known once enough records have been seen there)."""
 
-import numpy as np, pandas as pd
-from .config import MERGE_WINDOW_S, SITE_RADIUS_M, SITE_PROMOTE_MIN_RECORDS
+import numpy as np
+import pandas as pd
+
+from .config import MERGE_WINDOW_S, SITE_PROMOTE_MIN_RECORDS, SITE_RADIUS_M
 
 
 def hav(lat1, lon1, lat2, lon2):
@@ -104,7 +106,8 @@ def build(dev_s, soil_s, wx_s, official):
     channels     : measurement channels (Dragino ch1..ch4, Agvolution profile / cap_air, otherwise main). A channel becomes EXPECTED
                    for a device once it has appeared in an earlier stored uplink (causal registry).
     data_valid   : every expected channel stored with a valid record (strict); data_valid_any: at least one valid channel."""
-    from .config import DATA_SOURCE, RADIO_LIMITS as R, RADIO_METRICS
+    from .config import DATA_SOURCE, RADIO_METRICS
+    from .config import RADIO_LIMITS as R
 
     cols = ['raw_row_id', 'source', 'device_id', 'family', 't']
     dv = dev_s[

@@ -1,7 +1,12 @@
 """Bronze layer: every raw row, verbatim (all columns as text), plus a stable raw_row_id and a parsed UTC timestamp.
 Nothing is dropped or altered. Optional cutoff simulates the information available at a given moment."""
 
-import glob, hashlib, os, duckdb, pandas as pd
+import glob
+import hashlib
+import os
+
+import duckdb
+import pandas as pd
 
 SOURCES = {'devices': 'devices_raw.csv', 'soil': 'bodenfeuchte_raw.csv', 'weather': 'weather_raw.csv'}
 

@@ -1,21 +1,23 @@
 """Which information is informative, per family: grouped permutation importance of the shared model and (where trained) the
 family model, fitted on data before the test start and evaluated on test origins of each family (analysis only)."""
 
-import numpy as np, pandas as pd
+import numpy as np
+import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
+
+from ..config import M1_FOLDS, M1_HORIZONS_H, M1_SUPERVISED_MIN, NOMINAL_MIN
 from .models import (
     COMMON,
-    RADIO,
     FAMILY_SPECIFIC,
     GBM,
-    horizon_feats,
-    family_features,
+    RADIO,
     _usable,
     _weights,
-    tau,
     episodes,
+    family_features,
+    horizon_feats,
+    tau,
 )
-from ..config import NOMINAL_MIN, M1_HORIZONS_H, M1_SUPERVISED_MIN, M1_FOLDS
 from .state import primary_h
 
 GROUPS = {

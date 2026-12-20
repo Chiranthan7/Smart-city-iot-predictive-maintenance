@@ -16,8 +16,10 @@
 Evaluation: synthetic faults injected into clean held-out station data (bias, drift, stuck, spike) -> detection rate, delay, and
 false-alarm rate on the unmodified data."""
 
-import numpy as np, pandas as pd
-from .config import SPEC_ACCURACY, const
+import numpy as np
+import pandas as pd
+
+from .config import const
 
 FROZEN_N = const(
     'FROZEN_N',
@@ -156,7 +158,6 @@ def neighbour_residuals(wx, var, fam='MeteoHelix'):
     w['hour_end'] = w.t.dt.floor('h') + pd.Timedelta('1h')
     p = w.groupby(['hour_end', 'device_id'])[var].mean().unstack()
     p = p.reindex(pd.date_range(p.index.min(), p.index.max(), freq='h'))
-    med = p.median(axis=1)
     n = p.notna().sum(axis=1)
     # leave-one-out median approximated by the median of the others
     loo = pd.DataFrame({c: p.drop(columns=c).median(axis=1) for c in p.columns})
@@ -255,13 +256,12 @@ def inject_eval(p, r_all, var, acc, test_start, seed=0, n_inj=60):
         fa.setdefault('isolation_forest', []).append((int(a.sum()), len(f) / 7))
     fa_rate = {k: sum(e for e, _ in v) / max(sum(w for _, w in v), 1e-9) for k, v in fa.items()}
     kinds = {
-        f'bias_2.5x_acc': lambda n: np.full(n, 2.5),
+        'bias_2.5x_acc': lambda n: np.full(n, 2.5),
         'bias_5x_acc': lambda n: np.full(n, 5.0),
         'drift_5x_acc_per_week': lambda n: np.arange(n) / 168 * 5.0,
         'spike_25x_acc': lambda n: np.r_[25.0, np.zeros(n - 1)],
     }
     idx = p[ts:].index
-    others_all = None
     for kname, f in kinds.items():
         for _ in range(n_inj):
             c = stations[rng.integers(len(stations))]

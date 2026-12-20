@@ -2,10 +2,17 @@
 usage: python run_m1.py --foundation <foundation dir> [--no-eval]
 Writes gold_m1_* tables and m1_evaluation.json into the foundation directory."""
 
-import argparse, json, time, hashlib, os, glob
-import numpy as np, pandas as pd
-from hsm.m1 import analytic, features, models, state, importance
+import argparse
+import glob
+import hashlib
+import json
+import os
+import time
+
+import pandas as pd
+
 from hsm import config
+from hsm.m1 import analytic, features, importance, models, state
 
 
 def main(fd, importance_analysis=True):

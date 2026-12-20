@@ -2,11 +2,15 @@
 usage: python -m hsm.dashboard.build --foundation <dir> --replay <dir> --out dashboard.html [--as-of '2026-11-01 12:00']
 --as-of shows the system exactly as it was at that replay hour (states, risk, incidents and notifications up to then)."""
 
-import argparse, json, math
+import argparse
+import json
 from pathlib import Path
-import numpy as np, pandas as pd
+
+import numpy as np
+import pandas as pd
+
 from .. import system
-from ..config import NOMINAL_MIN, BATTERY_OBSERVABILITY
+from ..config import BATTERY_OBSERVABILITY, NOMINAL_MIN
 
 
 def _clean(o):

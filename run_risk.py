@@ -1,10 +1,14 @@
 """Component 1: sensor interruption and failure risk.  usage: python run_risk.py --foundation <dir>
 Requires the Module 1 outputs. Writes gold_risk_* tables and risk_evaluation.json."""
 
-import argparse, json, time
-import numpy as np, pandas as pd
-from hsm import risk, config
-from hsm.m1.state import primary_h
+import argparse
+import json
+import time
+
+import numpy as np
+import pandas as pd
+
+from hsm import config, risk
 
 
 def main(fd):
@@ -79,7 +83,7 @@ def finish(fd, X, E, PA, PB, PD, obs_end, t0=None):
                 positives_test=int(t.y.sum()) if len(t) else 0,
             )
             if len(t) and 0 < t.y.sum() < len(t) and t[cand].notna().all():
-                from sklearn.metrics import roc_auc_score, average_precision_score, brier_score_loss
+                from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
                 p = t[cand].astype(float).values
                 y = t.y.values

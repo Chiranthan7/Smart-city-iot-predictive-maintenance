@@ -2,9 +2,19 @@
 usage: python run_foundation.py --raw /mnt/user-data/uploads --out ./foundation [--cutoff '2026-08-20'] [--devices id1,id2]
 --cutoff simulates the information available at that moment (all records at/after it are removed; observation ends there)."""
 
-import argparse, hashlib, json, os, platform, sys, time, glob
-import numpy as np, pandas as pd
-from hsm import bronze, silver, uplinks, schedule, outages, config
+import argparse
+import glob
+import hashlib
+import json
+import os
+import platform
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+from hsm import bronze, config, outages, schedule, silver, uplinks
 
 
 def code_hash():
@@ -20,7 +30,6 @@ def main(raw, out, cutoff=None, devices=None, stream_end=None):
     not missed reports."""
     t0 = time.time()
     os.makedirs(out, exist_ok=True)
-    log = {}
     man = bronze.build(raw, f'{out}/bronze', cutoff)
     S = {
         'devices': silver.devices(f'{out}/bronze'),

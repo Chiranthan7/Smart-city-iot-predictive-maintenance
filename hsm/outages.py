@@ -9,23 +9,27 @@ declared_at = earliest of the applicable rules. Status: 'declared' if the silenc
 reported before; 'undetermined' if observation ended first. Nothing here uses the eventual length of a silence to decide
 anything about an earlier moment: declared_at is a time, the outcome only says whether that time was reached."""
 
-import numpy as np, pandas as pd, warnings
+import warnings
+
+import numpy as np
+import pandas as pd
 from hmmlearn.hmm import CategoricalHMM
+
 from .config import (
     ALPHA,
-    FLOOR_H,
-    HMM_WINDOW_D,
-    HMM_REFIT_D,
-    MIN_HISTORY_D,
     DAILY_SLOT_PRIOR,
-    NOMINAL_MIN,
-    HMM_FAMILIES,
-    SLOT_GRACE_FRAC,
-    FLEET_WINDOW_H,
-    FLEET_MIN_DEVICES,
     FLEET_CHANCE_ALPHA,
-    NETWORK_SILENT_SHARE,
+    FLEET_MIN_DEVICES,
+    FLEET_WINDOW_H,
+    FLOOR_H,
+    HMM_FAMILIES,
+    HMM_REFIT_D,
+    HMM_WINDOW_D,
+    MIN_HISTORY_D,
     NETWORK_MIN_SITES,
+    NETWORK_SILENT_SHARE,
+    NOMINAL_MIN,
+    SLOT_GRACE_FRAC,
 )
 from .schedule import slot_events
 

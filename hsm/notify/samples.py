@@ -1,9 +1,12 @@
 """Test e-mails: the two alert types (sensor stopped working / may stop within 24 h) built from real historical cases,
 marked [TEST], sent through the configured mailer (real e-mail only if enabled; otherwise written to the outbox)."""
 
-import json, tempfile
+import json
+import tempfile
 from pathlib import Path
+
 import pandas as pd
+
 from .engine import Engine, Store
 from .mailer import Mailer
 
