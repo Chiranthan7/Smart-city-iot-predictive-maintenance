@@ -222,7 +222,9 @@ def create_app(data_dir, live=None):
         I = st.I[(st.I.entity == dev) & (pd.to_datetime(st.I.opened_at) <= t)].sort_values('opened_at', ascending=False).head(15)
         ids = set(I.id)
         N = st.N[pd.to_datetime(st.N.sent_at) <= t]
-        N = N[N.incident_ids.apply(lambda s: bool(ids & set(json.loads(s))) if isinstance(s, str) else False)].sort_values('sent_at', ascending=False).head(25)
+        # explicit bool dtype: on an empty frame an object-dtype mask would select columns instead of rows
+        linked = N.incident_ids.apply(lambda s: bool(ids & set(json.loads(s))) if isinstance(s, str) else False).astype(bool)
+        N = N[linked].sort_values('sent_at', ascending=False).head(25)
         mails = [dict(id=int(n.id), when=local(n.sent_at), kind=n.kind.title(), subject=n.subject) for n in N.itertuples()]
         d = st.D.loc[dev] if dev in st.D.index else {}
         gw = r.get('primary_gateway')

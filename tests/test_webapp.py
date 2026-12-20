@@ -74,3 +74,14 @@ def test_network_links_are_measured(client):
         assert s['links'] and all(l['gw'] in n['gateways'] for l in s['links']) and s['n_gw'] == len(s['links'])
         assert s['cls'] == signal_class(s['best_snr']) and s['best_snr'] == max(l['snr'] for l in s['links'])
     for f in ['network.js', 'vendor/leaflet-heat.js']: assert client.get(f'/static/{f}').status_code == 200
+
+
+def test_sensor_detail_before_first_email(client):
+    """Regression: before the first e-mail (replay starts 1 Aug 2026) every sensor panel returned HTTP 500."""
+    t = '2026-05-01 08:00'
+    S = strict(client.get(f'/api/state?as_of={t}'))['sensors']
+    assert S
+    for c in S:
+        r = client.get(f"/api/sensor/{c['id']}?as_of={t}")
+        assert r.status_code == 200, c['id']
+        assert json.loads(r.data)['emails'] == []   # no e-mails existed yet
