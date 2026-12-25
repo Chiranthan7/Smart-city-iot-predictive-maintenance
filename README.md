@@ -88,6 +88,9 @@ pip install -r requirements.txt
 python -m hsm.cli app --data appdata                   # open http://localhost:8050
 ```
 
+All dependencies are pinned to exact versions. scikit-learn is pinned to 1.9.1, the version the committed models in
+`models/` were trained with (recorded in `models/meta.json`); live scoring logs a warning if the installed versions differ.
+
 With Docker:
 
 ```bash
@@ -99,6 +102,7 @@ Map tiles (BKG TopPlusOpen, OpenStreetMap, Esri) and building footprints (OpenSt
 ## Tests
 
 ```bash
+pip install -r requirements-dev.txt   # runtime packages plus pytest and ruff, pinned
 pytest -q -rs tests
 ```
 
@@ -192,7 +196,7 @@ python -m hsm.cli dashboard --foundation foundation --replay replay --out dashbo
 python -m hsm.cli notify-test --config config/hsm.yaml        # test e-mail (dry-run unless enabled)
 python -m hsm.cli monitor   --config config/hsm.yaml --models models          # live loop (--once for one cycle)
 python -m hsm.cli ack       --config config/hsm.yaml --incident <id>          # acknowledge (stops escalation)
-pytest -q tests
+pip install -r requirements-dev.txt && pytest -q tests
 ```
 **Real e-mail** is sent only when `notifications.enabled: true` **and** `dry_run: false`, with credentials in the environment:
 `HSM_SMTP_HOST`, `HSM_SMTP_PORT`, `HSM_SMTP_USER`, `HSM_SMTP_PASSWORD`, `HSM_SMTP_FROM`. Replay, evaluation and tests always run dry.

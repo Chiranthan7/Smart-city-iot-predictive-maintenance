@@ -5,6 +5,8 @@ the gamma-Poisson device hazard otherwise; Kaplan-Meier (family) for continued u
 individual / hierarchical analytic models (no training) unless a supervised model was selected for the family."""
 
 import json
+import logging
+from importlib.metadata import version
 from pathlib import Path
 
 import joblib
@@ -15,6 +17,38 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from . import risk
 from .config import NOMINAL_MIN, SLOT_GRACE_FRAC
 from .m1 import models as m1m
+
+log = logging.getLogger(__name__)
+VERSIONED_LIBRARIES = ('scikit-learn', 'numpy', 'pandas', 'joblib')
+
+
+def library_versions():
+    """Installed versions of the libraries the pickled models depend on (recorded in models/meta.json)."""
+    return {lib: version(lib) for lib in VERSIONED_LIBRARIES}
+
+
+def check_model_versions(model_dir):
+    """Warn when installed library versions differ from those the models were trained with.
+
+    Returns the list of mismatches as (library, trained_with, installed). Models without recorded versions
+    (trained before versions were recorded) give one warning and an empty list.
+    """
+    meta_path = Path(model_dir) / 'meta.json'
+    recorded = json.loads(meta_path.read_text()).get('library_versions') if meta_path.exists() else None
+    if not recorded:
+        log.warning('%s records no library versions; cannot check model compatibility', meta_path)
+        return []
+    installed = library_versions()
+    mismatches = [(lib, v, installed.get(lib)) for lib, v in recorded.items() if installed.get(lib) != v]
+    for lib, trained, now in mismatches:
+        log.warning(
+            'models in %s were trained with %s %s but %s is installed; predictions may differ',
+            model_dir,
+            lib,
+            trained,
+            now,
+        )
+    return mismatches
 
 
 def train(fd, out_dir):
@@ -86,6 +120,7 @@ def train(fd, out_dir):
         ut, S = risk.km(g.dur.values, g.obs.values.astype(bool))
         km[f] = dict(t=ut.tolist(), S=S.tolist(), n=len(g))
     json.dump(km, open(out / 'D_km.json', 'w'))
+    meta['library_versions'] = library_versions()
     json.dump(meta, open(out / 'meta.json', 'w'), indent=1, default=str)
     return meta
 
@@ -94,6 +129,7 @@ def score(fd, model_dir, hours=None):
     """risk columns for the given hour ends (default: the latest hour of every device)"""
     fd = Path(fd)
     md = Path(model_dir)
+    check_model_versions(md)
     X = pd.read_parquet(fd / 'gold_risk_features.parquet')
     if hours is None:
         X = X.sort_values('hour_end').groupby('device_id').tail(1).copy()

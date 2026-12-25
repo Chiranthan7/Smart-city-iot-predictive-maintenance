@@ -938,5 +938,8 @@
  "B_developing": {
   "n_train": 113960,
   "positives": 9632
+ },
+ "library_versions": {
+  "scikit-learn": "1.9.1"
  }
 }

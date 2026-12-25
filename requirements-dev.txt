@@ -1,0 +1,5 @@
+# Development and CI: runtime dependencies plus test and lint tools (pinned, so formatting checks are stable).
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8

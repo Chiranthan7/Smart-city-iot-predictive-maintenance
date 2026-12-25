@@ -73,7 +73,7 @@ def cmd_train(a):
     print(
         json.dumps(
             {
-                k: {kk: vv for kk, vv in v.items() if kk != 'hazard'}
+                k: {kk: vv for kk, vv in v.items() if kk != 'hazard'} if k != 'library_versions' else v
                 for k, v in production.train(a.foundation, a.models).items()
             },
             indent=1,
