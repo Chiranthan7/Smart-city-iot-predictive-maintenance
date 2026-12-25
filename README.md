@@ -78,6 +78,14 @@ Forecasts were trained and selected on earlier months and tested on October–No
 Families with too few outage events in the test months have **no accuracy claim**. There are no repair records, so an
 "outage" means "stopped delivering data". See [Limitations](docs/SYSTEM.md#main-limitations).
 
+## Data availability
+
+The raw sensor data from the City of Hildesheim's LoRaWAN platform is **confidential**. It is not included in this
+repository, not even as a sample, and no synthetic or fabricated sensor data is used anywhere. The repository contains
+the pipeline's outputs (prepared app data, trained models, evaluation results), so the web app and the unit, alert and
+web-app tests run without the raw data; the data pipeline, model training and the replay need authorized access to the original exports.
+Details, including the raw files and columns the pipeline reads: [`docs/DATA.md`](docs/DATA.md).
+
 ## Run it
 
 Requires Python 3.12 or 3.13. The prepared data for the web app (`appdata/`) is included, so the app runs without the raw exports.
@@ -108,7 +116,7 @@ pytest -q -rs tests
 
 On a fresh clone this runs the unit tests, the notification and e-mail logic (dry run, nothing is sent) and the web-app API
 tests on `appdata/`. Tests that need the raw sensor exports or the full data foundation are **skipped with a reason**,
-because the raw exports are not redistributed in this repository. With the data available, the full suite (including the
+because the raw exports are confidential (see [Data availability](#data-availability)). With the data available, the full suite (including the
 causality checks that rebuild a subset with and without a cutoff date and compare the outputs) runs with:
 
 ```bash
@@ -117,7 +125,7 @@ FOUNDATION=<foundation dir> RAW=<raw export dir> HSM_REPLAY=<replay dir> pytest 
 
 GitHub Actions runs the test suite and a web-app smoke test on Python 3.12 and 3.13 for every push.
 
-## Full pipeline (needs the raw exports)
+## Full pipeline (needs authorized access to the confidential raw exports)
 
 ```bash
 cp config/hsm.example.yaml config/hsm.yaml                    # edit paths and recipients; no secrets in this file
@@ -155,6 +163,7 @@ run_*.py             stand-alone scripts for each stage
 | [`docs/NETWORK.md`](docs/NETWORK.md) | Radio-link analysis and gateway placement |
 | [`docs/MANUFACTURER_SPECS.md`](docs/MANUFACTURER_SPECS.md) | Manufacturer-derived validity rules with sources |
 | [`docs/EMAIL_ALERTS.md`](docs/EMAIL_ALERTS.md) | Turning on real e-mail alerts |
+| [`docs/DATA.md`](docs/DATA.md) | Data availability, what can be reproduced, raw files and columns |
 
 ---
 
