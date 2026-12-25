@@ -119,3 +119,38 @@ def test_sensor_detail_before_first_email(client):
         r = client.get(f"/api/sensor/{c['id']}?as_of={t}")
         assert r.status_code == 200, c['id']
         assert json.loads(r.data)['emails'] == []  # no e-mails existed yet
+
+
+@pytest.mark.parametrize('bad', ['garbage', '2026-13-45', 'NaT', '12:00 tomorrow-ish'])
+def test_invalid_as_of_is_a_400_with_json_message(client, bad):
+    """Regression: an unreadable ?as_of= used to raise an unhandled parse error (HTTP 500)."""
+    st = strict(client.get('/api/state'))
+    for url in [
+        '/api/state',
+        f"/api/sensor/{st['sensors'][0]['id']}",
+        f"/api/gateway/{st['gateways'][0]['id']}",
+        '/api/alerts',
+    ]:
+        r = client.get(f'{url}?as_of={bad}')
+        assert r.status_code == 400, url
+        body = json.loads(r.data)
+        assert body['status'] == 400 and 'as_of' in body['message'], url
+
+
+def test_as_of_time_zones_and_clamping(client):
+    utc = strict(client.get('/api/state?as_of=2026-08-15 10:00'))['as_of']
+    assert strict(client.get('/api/state?as_of=2026-08-15T10:00Z'))['as_of'] == utc
+    assert strict(client.get('/api/state?as_of=2026-08-15T12:00%2B02:00'))['as_of'] == utc  # +02:00 = 10:00 UTC
+    first = strict(client.get('/api/meta'))['first']
+    early = strict(client.get('/api/state?as_of=1900-01-01'))['as_of']
+    late = strict(client.get('/api/state?as_of=9999-01-01'))['as_of']
+    latest = strict(client.get('/api/state'))['as_of']
+    assert late == latest and early <= latest
+    assert first  # clamped requests still answer with a real prepared hour
+
+
+def test_api_errors_are_json_pages_stay_html(client):
+    r = client.get('/api/sensor/does-not-exist')
+    assert r.status_code == 404 and r.is_json and json.loads(r.data)['status'] == 404
+    r = client.get('/no-such-page')
+    assert r.status_code == 404 and not r.is_json

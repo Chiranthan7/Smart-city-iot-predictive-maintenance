@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 from flask import Flask, abort, jsonify, render_template, request
 from flask.json.provider import DefaultJSONProvider
+from werkzeug.exceptions import BadRequest, HTTPException
 
 from .. import system
 from ..config import NOMINAL_MIN
@@ -159,8 +160,22 @@ class Store:
             pass
 
     def as_of(self, s):
-        """The latest prepared hour at or before the requested time `s` (the newest hour if `s` is empty)."""
-        t = pd.Timestamp(s) if s else pd.Timestamp(self.hours[-1])
+        """The latest prepared hour at or before the requested time `s` (the newest hour if `s` is empty).
+
+        `s` is read as UTC unless it carries a time zone. Times before the first or after the last prepared hour are
+        clamped to it. An unreadable time raises BadRequest (HTTP 400).
+        """
+        if not s:
+            return pd.Timestamp(self.hours[-1])
+        bad = BadRequest(f"Invalid 'as_of' time {s!r}. Use a date and time such as 2026-08-15 12:00 (UTC).")
+        try:
+            t = pd.Timestamp(s)
+        except (ValueError, TypeError, OverflowError):
+            raise bad from None
+        if pd.isna(t):
+            raise bad
+        if t.tzinfo is not None:
+            t = t.tz_convert('UTC').tz_localize(None)  # prepared data are naive UTC
         i = np.searchsorted(self.hours, np.datetime64(t), 'right') - 1
         return pd.Timestamp(self.hours[max(i, 0)])
 
@@ -267,6 +282,14 @@ def create_app(data_dir, live=None):
         static_folder=str(Path(__file__).parent / 'static'),
     )
     app.json = SafeJSON(app)
+
+    @app.errorhandler(HTTPException)
+    def _api_error(e):
+        """Errors on /api/ paths are returned as JSON ({error, message, status}); other paths keep Flask's pages."""
+        if not request.path.startswith('/api/'):
+            return e
+        return jsonify(error=e.name, message=e.description, status=e.code), e.code
+
     st = Store(data_dir)
     app.config['store'] = st
     app.config['live'] = live
